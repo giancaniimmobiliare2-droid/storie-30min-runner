@@ -1,0 +1,139 @@
+name: 🌅 Bot Storie Mattutine FB, IG, YouTube & Telegram (Ore 08:00 • Ogni 30 Min)
+
+on:
+  schedule:
+    # Ogni 30 minuti tra le 04:00 e le 20:30 UTC (copre 06:00 - 22:30 Europe/Rome sia CET che CEST).
+    # Lo script legge l'orario configurabile dall'app (default 08:00 Europe/Rome) e si ferma al completamento.
+    - cron: '7,37 4-20 * * *'
+
+  workflow_dispatch:
+    inputs:
+      forza_reset:
+        description: 'Riavvia la coda di oggi dal primo immobile (true/false)'
+        required: false
+        default: false
+        type: boolean
+      invia_report_subito:
+        description: 'Invia subito il report cumulativo su Telegram'
+        required: false
+        default: false
+        type: boolean
+      stile_forzato:
+        description: 'Stile grafico opzionale scelto da App (auto o nome stile)'
+        required: false
+        default: 'auto'
+        type: string
+
+concurrency:
+  group: bot-storie-mattutine-fb
+  cancel-in-progress: false
+
+jobs:
+  esegui-storie-mattutine:
+    runs-on: ubuntu-latest
+    name: 📸 Pubblica Storia Immobile (Ciclo 30 Min)
+    permissions:
+      contents: write
+    timeout-minutes: 15
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LIVE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: 🐍 Setup Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: 📦 Installa Dipendenze di Sistema (FFmpeg & Font)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation fonts-freefont-ttf
+
+      - name: 📦 Installa Dipendenze Python
+        run: |
+          pip install --no-cache-dir requests pillow numpy urllib3 google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib httplib2
+
+      - name: 🌅 Esegui Pubblicazione Storia Mattutina (1 Immobile ogni 30 Min)
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_ANTONIO_ID: ${{ secrets.FB_ANTONIO_ID }}
+          FB_ANTONIO_TOKEN: ${{ secrets.FB_ANTONIO_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_BOT_TOKEN: ${{ secrets.TELEGRAM_CHANNEL_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          YOUTUBE_TOKEN_GIANCANI_JSON: ${{ secrets.YOUTUBE_TOKEN_GIANCANI_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN || secrets.THREADS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID || '27921035330824293' }}
+          LIVE_GITHUB_TOKEN: ${{ secrets.LIVE_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          STILE_FORZATO: ${{ github.event.inputs.stile_forzato || 'auto' }}
+        run: |
+          if [ "${{ github.event.inputs.invia_report_subito }}" = "true" ]; then
+            python bot_orchestratore_15min_social.py --report-now
+          elif [ "${{ github.event.inputs.forza_reset }}" = "true" ]; then
+            python bot_orchestratore_15min_social.py --once --reset
+          else
+            python bot_orchestratore_15min_social.py --once
+          fi
+
+      - name: 💾 Salva Stato Coda & Storico Immagini su GitHub
+        if: always()
+        run: |
+          git config --global user.name "Giancani Stories Bot"
+          git config --global user.email "bot@immobiliaregiancani.it"
+          git remote set-url origin https://x-access-token:${{ secrets.LIVE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git add stato_storie_mattina.json storico_immagini_pubblicate.json buffer_report_4ore.json 2>&1 || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: Aggiornato stato storie mattutine Facebook [skip ci]"
+            git pull --rebase -X theirs origin main || true
+            git push origin main && echo "✅ Push stato su GitHub eseguito!" || echo "⚠️ Push via git CLI non riuscito (fallback API attivo)"
+          else
+            echo "ℹ️ Nessuna modifica di stato da committare."
+          fi
+
+      - name: ⏰ Schedula Prossima Storia tra 30 Min (Relay Gratis Public Repo)
+        if: success() && github.event.inputs.invia_report_subito != 'true'
+        env:
+          LIVE_GITHUB_TOKEN: ${{ secrets.LIVE_GITHUB_TOKEN }}
+        run: |
+          python3 - << 'PYEOF'
+          import json, os, urllib.request
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          tok = os.environ.get("LIVE_GITHUB_TOKEN")
+          if not tok or not os.path.exists("stato_storie_mattina.json"):
+              print("ℹ️ Token o stato mancante, skip relay.")
+              raise SystemExit(0)
+
+          with open("stato_storie_mattina.json", "r", encoding="utf-8") as f:
+              stato = json.load(f)
+
+          oggi = datetime.now(ZoneInfo("Europe/Rome")).strftime("%Y-%m-%d")
+          if stato.get("data") != oggi or stato.get("completato"):
+              print(f"ℹ️ Nessun relay necessario (data={stato.get('data')}, completato={stato.get('completato')}).")
+              raise SystemExit(0)
+
+          url = "https://api.github.com/repos/giancaniimmobiliare2-droid/tv-immobiliare-giancani/actions/workflows/storie_timer_relay.yml/dispatches"
+          req = urllib.request.Request(
+              url,
+              data=json.dumps({"ref": "main", "inputs": {"delay_seconds": "1800"}}).encode(),
+              headers={
+                  "Authorization": f"Bearer {tok}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=15) as r:
+              print(f"⏰ Relay 30 min avviato su tv-immobiliare-giancani (HTTP {r.status}).")
+          PYEOF
