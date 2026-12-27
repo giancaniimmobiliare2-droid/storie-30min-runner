@@ -1,0 +1,47 @@
+FEED_XML_UFFICIALI = {
+    "kyero": "https://www.immobiliaregiancani.it/feed-kyero.xml",
+    "openimmo": "https://www.immobiliaregiancani.it/feed-openimmo.xml",
+    "trovit": "https://www.immobiliaregiancani.it/feed-trovit.xml",
+    "caasa": "https://www.immobiliaregiancani.it/sitemap-caasa.xml",
+    "mappa": "https://www.immobiliaregiancani.it/mappa-mondiale-portali.html",
+}
+
+PORTALI_VETRINA = [
+    {"portale": "Immobiliare Giancani", "url": "https://www.immobiliaregiancani.it", "nazione_it": "Italia", "stato": "Sito Ufficiale LIVE"},
+    {"portale": "Onora Capital", "url": "https://onoracapital.com/developers/a4cc34e3-fb2e-4b5a-a03b-ce8273c1a42f", "nazione_it": "Paesi Bassi e Europa", "stato": "11 immobili LIVE via XML Kyero"},
+    {"portale": "PropertyList.es", "url": "https://immobiliare-giancani.estate-agency.co/", "nazione_it": "Spagna", "stato": "Vetrina ufficiale LIVE via XML Kyero"},
+    {"portale": "ImmoKV.de", "url": "https://www.immokv.de/makler/immobilienanbieter-900531", "nazione_it": "Germania", "stato": "11 immobili LIVE via OpenImmo FTPS"},
+    {"portale": "Globimmo Italia", "url": "https://www.globimmo.net/it/agency/1171176/", "nazione_it": "Italia e Europa", "stato": "Profilo attivo, XML Kyero"},
+    {"portale": "Agentiz Italia", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Italia e Europa", "stato": "Profilo attivo, XML Trovit"},
+    {"portale": "Listanza Global", "url": "https://international.listanza.com/it-it/su/listing/su_31546", "nazione_it": "Stati Uniti e Mondo", "stato": "Profilo attivo, XML Trovit"},
+    {"portale": "Mappa Mondiale 48 Nazioni", "url": "https://www.immobiliaregiancani.it/mappa-mondiale-portali.html", "nazione_it": "48 Nazioni nel Mondo", "stato": "Mappa Interattiva 48 Nazioni"},
+    {"portale": "OffroCasa.com", "url": "https://www.offrocasa.com", "nazione_it": "Italia", "stato": "XML Trovit collegato"},
+    {"portale": "BancaDelleCase.it", "url": "https://www.bancadellecase.it", "nazione_it": "Italia", "stato": "XML Trovit collegato"},
+    {"portale": "Caasa.it", "url": "https://www.caasa.it", "nazione_it": "Italia", "stato": "Sitemap XML collegata"},
+    {"portale": "FreeMLS.es", "url": "https://www.freemls.es", "nazione_it": "Spagna", "stato": "XML Kyero collegato"},
+    {"portale": "Superimmo Pro", "url": "https://www.superimmo.com", "nazione_it": "Francia", "stato": "Richiesta XML Trovit/Kyero"},
+    {"portale": "blueHOMES", "url": "https://www.bluehomes.com", "nazione_it": "Germania", "stato": "Partnerbox attiva"},
+    {"portale": "Immobilienanzeigen24.com", "url": "https://www.immobilienanzeigen24.com", "nazione_it": "Germania", "stato": "Richiesta OpenImmo"},
+    {"portale": "CasaCerta.pt", "url": "https://www.casacerta.pt", "nazione_it": "Portogallo", "stato": "API/XML Portogallo"},
+    {"portale": "Waa2 Portugal", "url": "https://www.waa2.pt", "nazione_it": "Portogallo", "stato": "Richiesta XML"},
+    {"portale": "Waa2 Svizzera", "url": "https://www.waa2.ch", "nazione_it": "Svizzera e Mondo", "stato": "Richiesta XML Trovit"},
+    {"portale": "Agentiz Francia", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Francia", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Regno Unito", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Regno Unito", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Austria", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Austria", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Belgio", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Belgio", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Polonia", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Polonia", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Grecia", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Grecia", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Emirati Arabi", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Emirati Arabi Uniti", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Canada", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Canada", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Australia", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Australia", "stato": "Rete Internazionale Agentiz"},
+    {"portale": "Agentiz Brasile", "url": "https://it.agentiz.com/it/u/wd5m", "nazione_it": "Brasile", "stato": "Rete Internazionale Agentiz"},
+]
+
+NAZIONI_AGENTIZ_48 = [
+    "Italia", "Portogallo", "Francia", "Germania", "Regno Unito", "Svizzera",
+    "Austria", "Belgio", "Polonia", "Grecia", "Irlanda", "Svezia", "Danimarca",
+    "Norvegia", "Finlandia", "Repubblica Ceca", "Ungheria", "Romania", "Bulgaria",
+    "Croazia", "Slovacchia", "Malta", "Cipro", "Lussemburgo", "Slovenia",
+    "Estonia", "Lettonia", "Lituania", "Turchia", "Russia", "Stati Uniti",
+    "Canada", "Australia", "Cina", "Brasile", "Emirati Arabi Uniti",
+]
