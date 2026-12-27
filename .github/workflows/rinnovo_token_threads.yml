@@ -1,0 +1,56 @@
+name: 🔄 Rinnovo Automatico Token Meta Threads (Ogni 15 Giorni)
+
+on:
+  schedule:
+    # Rinnovo automatico ogni 1° e 15 del mese alle 04:00 UTC (prima della scadenza a 60 giorni)
+    - cron: '0 4 1,15 * *'
+
+  workflow_dispatch:
+
+concurrency:
+  group: rinnovo-token-threads
+  cancel-in-progress: false
+
+jobs:
+  rinnova-threads:
+    runs-on: ubuntu-latest
+    name: 🧵 Rinnova e Salva Token Threads (@giancani_immobiliare)
+    permissions:
+      contents: write
+    timeout-minutes: 5
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.LIVE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: 🐍 Setup Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: 📦 Installa PyNaCl
+        run: |
+          pip install --no-cache-dir pynacl
+
+      - name: 🔄 Rinnova Token Threads e Aggiorna GitHub Secret
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN || secrets.THREADS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID || '27921035330824293' }}
+          LIVE_GITHUB_TOKEN: ${{ secrets.LIVE_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python rinnovo_token_threads.py
+
+      - name: 💾 Salva Stato Rinnovo su GitHub
+        run: |
+          git config --global user.name "Giancani Threads Renewer"
+          git config --global user.email "bot@immobiliaregiancani.it"
+          git remote set-url origin https://x-access-token:${{ secrets.LIVE_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git add stato_promo_portali.json 2>&1 || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: Rinnovo automatico token Meta Threads (+60 giorni) [skip ci]"
+            git pull --rebase -X theirs origin main || true
+            git push origin main || true
+          fi
