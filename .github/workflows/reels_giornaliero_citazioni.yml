@@ -1,0 +1,43 @@
+name: 🧠 Generatore Reels Giornaliero Citazioni (Colonna F)
+
+on:
+  # Esecuzione automatica ogni mattina alle 07:30 UTC (08:30 ora italiana)
+  schedule:
+    - cron: '30 7 * * *'
+    
+  # Possibilità di esecuzione manuale da GitHub
+  workflow_dispatch:
+    inputs:
+      id_citazione:
+        description: 'ID Citazione specifica (lascia vuoto per casuale)'
+        required: false
+        default: ''
+
+  # Possibilità di attivazione da Google Apps Script (Webhook)
+  repository_dispatch:
+    types: [genera_reels_citazione]
+
+jobs:
+  genera_e_invia_reels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🐍 Configura Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 📦 Installa dipendenze
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests gtts edge-tts imageio-ffmpeg pillow urllib3
+
+      - name: 🎬 Genera Reels da Colonna F e Invia su Telegram
+        run: |
+          if [ -n "${{ github.event.inputs.id_citazione }}" ]; then
+            python genera_reels_citazione_giornaliera.py --id "${{ github.event.inputs.id_citazione }}"
+          else
+            python genera_reels_citazione_giornaliera.py
+          fi
