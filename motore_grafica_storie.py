@@ -6919,9 +6919,141 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_effetto_calamita_9_16(media_info, palette=palette, output_path=output_path)
         except Exception as e_cl:
             print(f"Errore render effetto_calamita: {e_cl}")
+    elif style_clean in ("visibilita_portali", "portali_visibilita", "piu_visibilita"):
+        return crea_story_visibilita_portali_9_16(media_info, palette=palette, output_path=output_path)
+    elif style_clean in ("terrazzo_prezzo_badge", "terrazzo_prezzo", "fissa_visita"):
+        return crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=palette, output_path=output_path)
     else:
         # Default di garanzia
         return crea_story_daily_lunedi_cb_curved_wave(media_info, palette=palette, output_path=output_path)
+
+
+def crea_story_visibilita_portali_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Più Visibilità al Tuo Immobile' personalizzata Immobiliare Giancani."""
+    W, H = 1080, 1920
+    bg_light = (247, 249, 248)
+    accent = (12, 107, 55)
+    dark_text = (15, 23, 42)
+    canvas = Image.new("RGB", (W, H), bg_light)
+    draw = ImageDraw.Draw(canvas)
+
+    # Banda laterale destra verde
+    draw.rectangle([780, 120, W, H - 140], fill=accent)
+
+    # Logo Immobiliare Giancani in alto a sinistra
+    logo = get_logo_trasparente_ufficiale(max_w=360, max_h=110)
+    if logo:
+        canvas.paste(logo, (60, 70), logo)
+
+    # Titolo principale
+    f_title = get_font(74, bold=True)
+    y_t = 240
+    for line in ["PIÙ VISIBILITÀ", "AL TUO", "IMMOBILE"]:
+        draw.text((60, y_t), line, font=f_title, fill=accent)
+        y_t += 84
+
+    draw.rectangle([60, y_t + 16, 200, y_t + 26], fill=(180, 200, 190))
+
+    f_sub = get_font(36, bold=False)
+    f_sub_b = get_font(36, bold=True)
+    draw.text((60, y_t + 55), "Lo promuoviamo sui", font=f_sub, fill=dark_text)
+    draw.text((60, y_t + 100), "principali portali", font=f_sub_b, fill=accent)
+    draw.text((60, y_t + 145), "immobiliari.", font=f_sub_b, fill=accent)
+
+    # Badge Foto efficaci & Massima esposizione
+    f_badge = get_font(32, bold=True)
+    for idx, (lbl1, lbl2) in enumerate([("Foto", "efficaci"), ("Massima", "esposizione")]):
+        by = 820 + idx * 170
+        draw.ellipse([60, by, 160, by + 100], fill=(225, 240, 232))
+        draw.text((190, by + 12), lbl1, font=get_font(32, bold=False), fill=dark_text)
+        draw.text((190, by + 52), lbl2, font=f_badge, fill=accent)
+
+    # Foto immobile a destra (stile smartphone card)
+    photo = get_clean_property_photo(media_info, target_size=(520, 740))
+    if photo:
+        card_x, card_y = 500, 620
+        draw.rounded_rectangle([card_x - 14, card_y - 14, card_x + 534, card_y + 754], radius=44, fill=(25, 30, 35))
+        canvas.paste(photo, (card_x, card_y))
+
+    # Portali immobiliari
+    portali = [("idealista", (255, 255, 255), (30, 30, 30)),
+               ("immobiliare.it", (255, 255, 255), (15, 55, 110)),
+               ("casa.it", (255, 255, 255), (200, 35, 35)),
+               ("subito", (255, 255, 255), (215, 50, 40))]
+    f_port = get_font(26, bold=True)
+    for i, (pname, pbg, pfg) in enumerate(portali):
+        px = 500 + (i % 2) * 260
+        py = 460 + (i // 2) * 90
+        draw.rounded_rectangle([px, py, px + 240, py + 70], radius=16, fill=pbg, outline=(220, 225, 230), width=2)
+        draw.text((px + 24, py + 20), pname, font=f_port, fill=pfg)
+
+    # Dati Immobiliare Giancani in basso
+    f_info = get_font(30, bold=False)
+    f_info_b = get_font(34, bold=True)
+    draw.text((60, 1450), "Corso Vittorio Veneto 151, Favara (AG)", font=f_info, fill=dark_text)
+    draw.text((60, 1500), "3201667156  •  Antonio Giancani", font=f_info_b, fill=accent)
+
+    # CTA Button
+    draw.rounded_rectangle([60, 1590, 520, 1685], radius=48, fill=accent)
+    draw.text((120, 1618), "Affidati a noi  →", font=get_font(36, bold=True), fill=(255, 255, 255))
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Appartamento con Prezzo & Fissa una Visita' Immobiliare Giancani."""
+    W, H = 1080, 1920
+    bg_light = (248, 250, 249)
+    accent = (12, 107, 55)
+    dark_text = (15, 23, 42)
+    canvas = Image.new("RGB", (W, H), bg_light)
+    draw = ImageDraw.Draw(canvas)
+
+    # Logo in alto centrato
+    logo = get_logo_trasparente_ufficiale(max_w=380, max_h=110)
+    if logo:
+        canvas.paste(logo, ((W - logo.width) // 2, 55), logo)
+
+    # Pillola località
+    zona = (media_info or {}).get("zona") or "FAVARA (AG)"
+    indirizzo = (media_info or {}).get("indirizzo") or "Corso Vittorio Veneto 151"
+    draw.text((W // 2, 200), str(zona).upper()[:28], font=get_font(42, bold=True), fill=accent, anchor="mm")
+    draw.rounded_rectangle([190, 240, 890, 310], radius=35, fill=accent)
+    draw.text((W // 2, 275), f"📍 {indirizzo[:36]}", font=get_font(30, bold=True), fill=(255, 255, 255), anchor="mm")
+
+    # Foto principale
+    photo = get_clean_property_photo(media_info, target_size=(980, 660))
+    if photo:
+        canvas.paste(photo, (50, 345))
+
+    # Titolo immobile
+    titolo = (media_info or {}).get("titolo") or "Appartamento con terrazzo panoramico"
+    draw_fitted_text(draw, str(titolo), (60, 1035, W - 60, 1185), max_font_size=56, min_font_size=30,
+                     font_type="sans", bold=True, color=accent, align="center")
+
+    # Pillola Prezzo
+    prezzo = (media_info or {}).get("prezzo") or "Info in agenzia"
+    draw.rounded_rectangle([120, 1210, W - 120, 1340], radius=28, fill=accent)
+    draw.text((W // 2, 1275), str(prezzo), font=get_font(68, bold=True), fill=(255, 255, 255), anchor="mm")
+
+    # 3 miniature in basso
+    if photo:
+        thumb = photo.resize((305, 220), Image.Resampling.LANCZOS)
+        for i in range(3):
+            canvas.paste(thumb, (55 + i * 332, 1380))
+
+    # CTA Fissa una visita + Telefono
+    draw.rounded_rectangle([180, 1645, W - 180, 1735], radius=45, fill=accent)
+    draw.text((W // 2, 1690), "Fissa una visita", font=get_font(42, bold=True), fill=(255, 255, 255), anchor="mm")
+    draw.text((W // 2, 1795), "📞 3201667156  •  Antonio Giancani", font=get_font(38, bold=True), fill=accent, anchor="mm")
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
 
 
 def crea_flyer_1_1(media_info, style="auto", palette=None, output_path=None, day_of_week=None):
