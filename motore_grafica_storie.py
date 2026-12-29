@@ -6919,32 +6919,113 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_effetto_calamita_9_16(media_info, palette=palette, output_path=output_path)
         except Exception as e_cl:
             print(f"Errore render effetto_calamita: {e_cl}")
-    elif style_clean in ("visibilita_portali", "portali_visibilita", "piu_visibilita"):
-        return crea_story_visibilita_portali_9_16(media_info, palette=palette, output_path=output_path)
-    elif style_clean in ("terrazzo_prezzo_badge", "terrazzo_prezzo", "fissa_visita"):
-        return crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=palette, output_path=output_path)
-    elif style_clean in ("appartamento_palazzina_trapezio", "palazzina_trapezio", "appartamento_trapezio", "palazzina_recente"):
-        return crea_story_appartamento_palazzina_trapezio_9_16(media_info, palette=palette, output_path=output_path)
-    elif style_clean in ("immobile_al_meglio_scatto", "al_meglio_scatto", "in_ogni_scatto", "servizio_fotografico"):
-        return crea_story_immobile_al_meglio_scatto_9_16(media_info, palette=palette, output_path=output_path)
-    elif style_clean in ("valutazione_gratuita_modern", "valutazione_gratuita", "valutazione_casa", "prenota_valutazione"):
-        return crea_story_valutazione_gratuita_modern_9_16(media_info, palette=palette, output_path=output_path)
+    elif style_clean in (
+        "visibilita_portali", "portali_visibilita", "piu_visibilita",
+        "terrazzo_prezzo_badge", "terrazzo_prezzo", "fissa_visita",
+        "appartamento_palazzina_trapezio", "palazzina_trapezio", "appartamento_trapezio", "palazzina_recente",
+        "immobile_al_meglio_scatto", "al_meglio_scatto", "in_ogni_scatto", "servizio_fotografico",
+        "valutazione_gratuita_modern", "valutazione_gratuita", "valutazione_casa", "prenota_valutazione",
+        "cornice_zona_pin", "cornice_zona", "zona_pin",
+        "editorial_copertina_minimal", "copertina_minimal", "terreno_editorial",
+        "doppia_foto_split_etichette", "doppia_foto_etichette", "split_etichette",
+        "sidebar_vetro_dettagli", "vetro_dettagli", "sidebar_dettagli",
+        "footer_brand_panorama", "brand_panorama", "footer_brand",
+        "nuova_costruzione_pillole", "vendesi_pillole", "costruzione_pillole",
+    ):
+        if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
+            pal_week = palette
+        else:
+            pal_week = PALETTE_GIORNALIERE.get(datetime.datetime.now().weekday(), PALETTE_GIORNALIERE[0])
+
+        if style_clean in ("visibilita_portali", "portali_visibilita", "piu_visibilita"):
+            return crea_story_visibilita_portali_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("terrazzo_prezzo_badge", "terrazzo_prezzo", "fissa_visita"):
+            return crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("appartamento_palazzina_trapezio", "palazzina_trapezio", "appartamento_trapezio", "palazzina_recente"):
+            return crea_story_appartamento_palazzina_trapezio_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("immobile_al_meglio_scatto", "al_meglio_scatto", "in_ogni_scatto", "servizio_fotografico"):
+            return crea_story_immobile_al_meglio_scatto_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("valutazione_gratuita_modern", "valutazione_gratuita", "valutazione_casa", "prenota_valutazione"):
+            return crea_story_valutazione_gratuita_modern_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("cornice_zona_pin", "cornice_zona", "zona_pin"):
+            return crea_story_cornice_zona_pin_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("editorial_copertina_minimal", "copertina_minimal", "terreno_editorial"):
+            return crea_story_editorial_copertina_minimal_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("doppia_foto_split_etichette", "doppia_foto_etichette", "split_etichette"):
+            return crea_story_doppia_foto_split_etichette_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("sidebar_vetro_dettagli", "vetro_dettagli", "sidebar_dettagli"):
+            return crea_story_sidebar_vetro_dettagli_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("footer_brand_panorama", "brand_panorama", "footer_brand"):
+            return crea_story_footer_brand_panorama_9_16(media_info, palette=pal_week, output_path=output_path)
+        else:
+            return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
         # Default di garanzia
         return crea_story_daily_lunedi_cb_curved_wave(media_info, palette=palette, output_path=output_path)
 
 
+def _get_tema_giorno_settimana(palette=None):
+    """Restituisce colori RGB armonizzati dalla palette del giorno settimanale."""
+    if isinstance(palette, dict) and palette.get("primary_dark"):
+        p = palette
+    else:
+        p = PALETTE_GIORNALIERE.get(datetime.datetime.now().weekday(), PALETTE_GIORNALIERE[0])
+
+    def _rgb(val, fallback):
+        if isinstance(val, (tuple, list)) and len(val) >= 3:
+            return (int(val[0]), int(val[1]), int(val[2]))
+        return fallback
+
+    def _tint(c, ratio=0.86):
+        return (
+            int(c[0] + (255 - c[0]) * ratio),
+            int(c[1] + (255 - c[1]) * ratio),
+            int(c[2] + (255 - c[2]) * ratio),
+        )
+
+    dark = _rgb(p.get("primary_dark"), (10, 82, 46))
+    main = _rgb(p.get("primary_mid"), (16, 118, 62))
+    light = _rgb(p.get("primary_light"), (52, 211, 153))
+    accent = _rgb(p.get("accent"), (245, 158, 11))
+    btn = _rgb(p.get("btn_cta_bg"), main)
+    soft = _rgb(p.get("accent_light"), _tint(main, 0.85))
+    return {
+        "dark": dark,
+        "main": main,
+        "light": light,
+        "accent": accent,
+        "btn": btn,
+        "soft": soft,
+        "bg_light": _tint(dark, 0.96),
+        "ivory": (247, 246, 240),
+        "text_dark": (15, 23, 30),
+        "white": (255, 255, 255),
+        "badge_bg": _rgb(p.get("badge_bg"), accent),
+        "badge_txt": _rgb(p.get("badge_txt"), dark),
+        "giorno": str(p.get("giorno") or ""),
+    }
+
+
+def _paste_logo_badge_corner(canvas, draw, W, H, tema, size=106, margin=48):
+    """Incolla piccolo badge quadrato bianco con logo Giancani e barra colore del giorno."""
+    x2, y2 = W - margin, H - margin
+    x1, y1 = x2 - size, y2 - size
+    draw.rectangle([x1, y1, x2, y2], fill=tema["white"])
+    draw.rectangle([x1, y2 - 10, x2, y2], fill=tema["accent"])
+    logo = get_logo_trasparente_ufficiale(max_w=size - 16, max_h=size - 24)
+    if logo:
+        canvas.paste(logo, (x1 + (size - logo.width) // 2, y1 + (size - 10 - logo.height) // 2), logo)
+
+
 def crea_story_visibilita_portali_9_16(media_info, palette=None, output_path=None):
-    """Grafica 9:16 'Più Visibilità al Tuo Immobile' personalizzata Immobiliare Giancani."""
+    """Grafica 9:16 'Più Visibilità al Tuo Immobile' con colori del giorno settimanale."""
     W, H = 1080, 1920
-    bg_light = (247, 249, 248)
-    accent = (12, 107, 55)
-    dark_text = (15, 23, 42)
-    canvas = Image.new("RGB", (W, H), bg_light)
+    t = _get_tema_giorno_settimana(palette)
+    canvas = Image.new("RGB", (W, H), t["bg_light"])
     draw = ImageDraw.Draw(canvas)
 
-    # Banda laterale destra verde
-    draw.rectangle([780, 120, W, H - 140], fill=accent)
+    # Banda laterale destra nel colore del giorno
+    draw.rectangle([780, 120, W, H - 140], fill=t["main"])
 
     # Logo Immobiliare Giancani in alto a sinistra
     logo = get_logo_trasparente_ufficiale(max_w=360, max_h=110)
@@ -6955,30 +7036,30 @@ def crea_story_visibilita_portali_9_16(media_info, palette=None, output_path=Non
     f_title = get_font(74, bold=True)
     y_t = 240
     for line in ["PIÙ VISIBILITÀ", "AL TUO", "IMMOBILE"]:
-        draw.text((60, y_t), line, font=f_title, fill=accent)
+        draw.text((60, y_t), line, font=f_title, fill=t["dark"])
         y_t += 84
 
-    draw.rectangle([60, y_t + 16, 200, y_t + 26], fill=(180, 200, 190))
+    draw.rectangle([60, y_t + 16, 200, y_t + 26], fill=t["accent"])
 
     f_sub = get_font(36, bold=False)
     f_sub_b = get_font(36, bold=True)
-    draw.text((60, y_t + 55), "Lo promuoviamo sui", font=f_sub, fill=dark_text)
-    draw.text((60, y_t + 100), "principali portali", font=f_sub_b, fill=accent)
-    draw.text((60, y_t + 145), "immobiliari.", font=f_sub_b, fill=accent)
+    draw.text((60, y_t + 55), "Lo promuoviamo sui", font=f_sub, fill=t["text_dark"])
+    draw.text((60, y_t + 100), "principali portali", font=f_sub_b, fill=t["main"])
+    draw.text((60, y_t + 145), "immobiliari.", font=f_sub_b, fill=t["main"])
 
     # Badge Foto efficaci & Massima esposizione
     f_badge = get_font(32, bold=True)
     for idx, (lbl1, lbl2) in enumerate([("Foto", "efficaci"), ("Massima", "esposizione")]):
         by = 820 + idx * 170
-        draw.ellipse([60, by, 160, by + 100], fill=(225, 240, 232))
-        draw.text((190, by + 12), lbl1, font=get_font(32, bold=False), fill=dark_text)
-        draw.text((190, by + 52), lbl2, font=f_badge, fill=accent)
+        draw.ellipse([60, by, 160, by + 100], fill=t["soft"])
+        draw.text((190, by + 12), lbl1, font=get_font(32, bold=False), fill=t["text_dark"])
+        draw.text((190, by + 52), lbl2, font=f_badge, fill=t["dark"])
 
     # Foto immobile a destra (stile smartphone card)
     photo = get_clean_property_photo(media_info, target_size=(520, 740))
     if photo:
         card_x, card_y = 500, 620
-        draw.rounded_rectangle([card_x - 14, card_y - 14, card_x + 534, card_y + 754], radius=44, fill=(25, 30, 35))
+        draw.rounded_rectangle([card_x - 14, card_y - 14, card_x + 534, card_y + 754], radius=44, fill=t["dark"])
         canvas.paste(photo, (card_x, card_y))
 
     # Portali immobiliari
@@ -6990,18 +7071,16 @@ def crea_story_visibilita_portali_9_16(media_info, palette=None, output_path=Non
     for i, (pname, pbg, pfg) in enumerate(portali):
         px = 500 + (i % 2) * 260
         py = 460 + (i // 2) * 90
-        draw.rounded_rectangle([px, py, px + 240, py + 70], radius=16, fill=pbg, outline=(220, 225, 230), width=2)
+        draw.rounded_rectangle([px, py, px + 240, py + 70], radius=16, fill=pbg, outline=t["main"], width=2)
         draw.text((px + 24, py + 20), pname, font=f_port, fill=pfg)
 
     # Dati Immobiliare Giancani in basso
-    f_info = get_font(30, bold=False)
-    f_info_b = get_font(34, bold=True)
-    draw.text((60, 1450), "Corso Vittorio Veneto 151, Favara (AG)", font=f_info, fill=dark_text)
-    draw.text((60, 1500), "3201667156  •  Antonio Giancani", font=f_info_b, fill=accent)
+    draw.text((60, 1450), "Corso Vittorio Veneto 151, Favara (AG)", font=get_font(30, bold=False), fill=t["text_dark"])
+    draw.text((60, 1500), "320 166 7156  •  Antonio Giancani", font=get_font(34, bold=True), fill=t["dark"])
 
     # CTA Button
-    draw.rounded_rectangle([60, 1590, 520, 1685], radius=48, fill=accent)
-    draw.text((120, 1618), "Affidati a noi  →", font=get_font(36, bold=True), fill=(255, 255, 255))
+    draw.rounded_rectangle([60, 1590, 520, 1685], radius=48, fill=t["btn"])
+    draw.text((120, 1618), "Affidati a noi  →", font=get_font(36, bold=True), fill=t["white"])
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
@@ -7010,12 +7089,10 @@ def crea_story_visibilita_portali_9_16(media_info, palette=None, output_path=Non
 
 
 def crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=None, output_path=None):
-    """Grafica 9:16 'Appartamento con Prezzo & Fissa una Visita' Immobiliare Giancani."""
+    """Grafica 9:16 'Appartamento con Prezzo & Fissa una Visita' con colori del giorno settimanale."""
     W, H = 1080, 1920
-    bg_light = (248, 250, 249)
-    accent = (12, 107, 55)
-    dark_text = (15, 23, 42)
-    canvas = Image.new("RGB", (W, H), bg_light)
+    t = _get_tema_giorno_settimana(palette)
+    canvas = Image.new("RGB", (W, H), t["bg_light"])
     draw = ImageDraw.Draw(canvas)
 
     # Logo in alto centrato
@@ -7026,9 +7103,9 @@ def crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=None, output_path=
     # Pillola località
     zona = (media_info or {}).get("zona") or "FAVARA (AG)"
     indirizzo = (media_info or {}).get("indirizzo") or "Corso Vittorio Veneto 151"
-    draw.text((W // 2, 200), str(zona).upper()[:28], font=get_font(42, bold=True), fill=accent, anchor="mm")
-    draw.rounded_rectangle([190, 240, 890, 310], radius=35, fill=accent)
-    draw.text((W // 2, 275), f"📍 {indirizzo[:36]}", font=get_font(30, bold=True), fill=(255, 255, 255), anchor="mm")
+    draw.text((W // 2, 200), str(zona).upper()[:28], font=get_font(42, bold=True), fill=t["dark"], anchor="mm")
+    draw.rounded_rectangle([190, 240, 890, 310], radius=35, fill=t["main"])
+    draw.text((W // 2, 275), f"{indirizzo[:38]}", font=get_font(30, bold=True), fill=t["white"], anchor="mm")
 
     # Foto principale
     photo = get_clean_property_photo(media_info, target_size=(980, 660))
@@ -7038,12 +7115,12 @@ def crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=None, output_path=
     # Titolo immobile
     titolo = (media_info or {}).get("titolo") or "Appartamento con terrazzo panoramico"
     draw_fitted_text(draw, str(titolo), (60, 1035, W - 60, 1185), max_font_size=56, min_font_size=30,
-                     font_type="sans", bold=True, color=accent, align="center")
+                     font_type="sans", bold=True, color=t["dark"], align="center")
 
     # Pillola Prezzo
     prezzo = (media_info or {}).get("prezzo") or "Info in agenzia"
-    draw.rounded_rectangle([120, 1210, W - 120, 1340], radius=28, fill=accent)
-    draw.text((W // 2, 1275), str(prezzo), font=get_font(68, bold=True), fill=(255, 255, 255), anchor="mm")
+    draw.rounded_rectangle([120, 1210, W - 120, 1340], radius=28, fill=t["main"])
+    draw.text((W // 2, 1275), str(prezzo), font=get_font(68, bold=True), fill=t["white"], anchor="mm")
 
     # 3 miniature in basso
     if photo:
@@ -7052,9 +7129,9 @@ def crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=None, output_path=
             canvas.paste(thumb, (55 + i * 332, 1380))
 
     # CTA Fissa una visita + Telefono
-    draw.rounded_rectangle([180, 1645, W - 180, 1735], radius=45, fill=accent)
-    draw.text((W // 2, 1690), "Fissa una visita", font=get_font(42, bold=True), fill=(255, 255, 255), anchor="mm")
-    draw.text((W // 2, 1795), "📞 3201667156  •  Antonio Giancani", font=get_font(38, bold=True), fill=accent, anchor="mm")
+    draw.rounded_rectangle([180, 1645, W - 180, 1735], radius=45, fill=t["btn"])
+    draw.text((W // 2, 1690), "Fissa una visita", font=get_font(42, bold=True), fill=t["white"], anchor="mm")
+    draw.text((W // 2, 1795), "320 166 7156  •  Antonio Giancani", font=get_font(38, bold=True), fill=t["dark"], anchor="mm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
@@ -7063,80 +7140,74 @@ def crea_story_terrazzo_prezzo_badge_9_16(media_info, palette=None, output_path=
 
 
 def crea_story_appartamento_palazzina_trapezio_9_16(media_info, palette=None, output_path=None):
-    """Grafica 9:16 'Appartamento - Palazzina Trapezio' personalizzata Immobiliare Giancani."""
+    """Grafica 9:16 'Appartamento - Palazzina Trapezio' con colori del giorno settimanale."""
     W, H = 1080, 1920
-    bg_white = (250, 252, 250)
-    green_dark = (10, 92, 42)
-    green_main = (14, 118, 52)
-    text_dark = (15, 28, 20)
-    white = (255, 255, 255)
-
-    canvas = Image.new("RGB", (W, H), bg_white)
+    t = _get_tema_giorno_settimana(palette)
+    canvas = Image.new("RGB", (W, H), t["bg_light"])
     draw = ImageDraw.Draw(canvas)
 
-    # Header trapezoidale verde scuro in alto
-    draw.polygon([(40, 0), (W - 40, 0), (W - 85, 240), (85, 240)], fill=green_dark)
+    # Header trapezoidale nel colore del giorno
+    draw.polygon([(40, 0), (W - 40, 0), (W - 85, 240), (85, 240)], fill=t["dark"])
 
-    # Logo Immobiliare Giancani su pillola chiara leggibile dentro l'header verde
+    # Logo Immobiliare Giancani su pillola chiara leggibile dentro l'header
     logo = get_logo_trasparente_ufficiale(max_w=420, max_h=115)
     if logo:
         pill_w = max(logo.width + 56, 360)
         pill_x = (W - pill_w) // 2
-        draw.rounded_rectangle([pill_x, 34, pill_x + pill_w, 162], radius=22, fill=(255, 255, 255))
+        draw.rounded_rectangle([pill_x, 34, pill_x + pill_w, 162], radius=22, fill=t["white"])
         canvas.paste(logo, ((W - logo.width) // 2, 34 + (128 - logo.height) // 2), logo)
 
     # Zona tra due linee orizzontali
     zona = str((media_info or {}).get("zona") or "FAVARA (AG)").upper()[:28]
-    draw.text((W // 2, 202), zona, font=get_font(38, bold=True), fill=white, anchor="mm")
-    draw.line([(135, 202), (330, 202)], fill=(200, 235, 210), width=4)
-    draw.line([(750, 202), (945, 202)], fill=(200, 235, 210), width=4)
+    draw.text((W // 2, 202), zona, font=get_font(38, bold=True), fill=t["white"], anchor="mm")
+    draw.line([(135, 202), (330, 202)], fill=t["soft"], width=4)
+    draw.line([(750, 202), (945, 202)], fill=t["soft"], width=4)
 
-    # Categoria tra due linee verdi
+    # Categoria tra due linee accento
     categoria = str((media_info or {}).get("tipologia") or "Appartamento").strip()[:24]
-    draw.text((W // 2, 310), categoria, font=get_font(58, bold=True), fill=green_dark, anchor="mm")
-    draw.line([(65, 310), (260, 310)], fill=green_main, width=5)
-    draw.line([(820, 310), (W - 65, 310)], fill=green_main, width=5)
+    draw.text((W // 2, 310), categoria, font=get_font(58, bold=True), fill=t["dark"], anchor="mm")
+    draw.line([(65, 310), (260, 310)], fill=t["main"], width=5)
+    draw.line([(820, 310), (W - 65, 310)], fill=t["main"], width=5)
 
     # Foto principale immobile
     photo = get_clean_property_photo(media_info, target_size=(990, 620))
     if photo:
         canvas.paste(photo, (45, 365))
-        draw.rectangle([45, 365, 1035, 985], outline=(215, 228, 218), width=3)
+        draw.rectangle([45, 365, 1035, 985], outline=t["soft"], width=3)
 
     # Titolo immobile & sottotitolo indirizzo
     titolo = str((media_info or {}).get("titolo") or "Palazzina di recente costruzione").strip()
     draw_fitted_text(draw, titolo, (55, 1010, W - 55, 1095), max_font_size=46, min_font_size=28,
-                     font_type="sans", bold=True, color=text_dark, align="center")
+                     font_type="sans", bold=True, color=t["text_dark"], align="center")
 
     indirizzo = str((media_info or {}).get("indirizzo") or "Corso Vittorio Veneto 151, Favara (AG)").strip()[:40]
-    draw.text((W // 2, 1125), indirizzo, font=get_font(34, bold=False), fill=green_dark, anchor="mm")
-    draw.line([(65, 1125), (210, 1125)], fill=green_main, width=3)
-    draw.line([(870, 1125), (W - 65, 1125)], fill=green_main, width=3)
+    draw.text((W // 2, 1125), indirizzo, font=get_font(34, bold=False), fill=t["dark"], anchor="mm")
+    draw.line([(65, 1125), (210, 1125)], fill=t["main"], width=3)
+    draw.line([(870, 1125), (W - 65, 1125)], fill=t["main"], width=3)
 
     # Banner prezzo trapezoidale inclinato
     prezzo = str((media_info or {}).get("prezzo") or "Info in agenzia").strip()
-    draw.polygon([(145, 1175), (W - 115, 1175), (W - 155, 1300), (105, 1300)], fill=green_main)
-    draw.text((W // 2 - 10, 1238), prezzo, font=get_font(72, bold=True), fill=white, anchor="mm")
+    draw.polygon([(145, 1175), (W - 115, 1175), (W - 155, 1300), (105, 1300)], fill=t["main"])
+    draw.text((W // 2 - 10, 1238), prezzo, font=get_font(72, bold=True), fill=t["white"], anchor="mm")
 
     # 3 miniature in fila
     if photo:
         thumb_w, thumb_h = 315, 225
         for i in range(3):
             tx = 45 + i * 337
-            # leggero crop diverso sulle 3 miniature per varietà visiva
             tw_src, th_src = photo.size
             crop_x = int(tw_src * (0.04 * i))
             crop_w = int(tw_src * (1.0 - 0.08))
             sub = photo.crop((crop_x, 0, min(tw_src, crop_x + crop_w), th_src)).resize((thumb_w, thumb_h), Image.Resampling.LANCZOS)
             canvas.paste(sub, (tx, 1345))
-            draw.rectangle([tx, 1345, tx + thumb_w, 1345 + thumb_h], outline=(215, 228, 218), width=2)
+            draw.rectangle([tx, 1345, tx + thumb_w, 1345 + thumb_h], outline=t["soft"], width=2)
 
-    # Footer verde scuro pieno con CTA bianca e telefono
-    draw.rectangle([0, 1620, W, H], fill=green_dark)
-    draw.rounded_rectangle([240, 1660, W - 240, 1745], radius=42, fill=white)
-    draw.text((W // 2, 1703), "Fissa una visita", font=get_font(44, bold=True), fill=green_dark, anchor="mm")
-    draw.text((W // 2, 1805), "320 166 7156", font=get_font(60, bold=True), fill=white, anchor="mm")
-    draw.text((W // 2, 1868), "Immobiliare Giancani  •  Antonio Giancani", font=get_font(26, bold=False), fill=(210, 238, 218), anchor="mm")
+    # Footer pieno nel colore del giorno con CTA bianca e telefono
+    draw.rectangle([0, 1620, W, H], fill=t["dark"])
+    draw.rounded_rectangle([240, 1660, W - 240, 1745], radius=42, fill=t["white"])
+    draw.text((W // 2, 1703), "Fissa una visita", font=get_font(44, bold=True), fill=t["dark"], anchor="mm")
+    draw.text((W // 2, 1805), "320 166 7156", font=get_font(60, bold=True), fill=t["white"], anchor="mm")
+    draw.text((W // 2, 1868), "Immobiliare Giancani  •  Antonio Giancani", font=get_font(26, bold=False), fill=t["soft"], anchor="mm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
@@ -7145,39 +7216,37 @@ def crea_story_appartamento_palazzina_trapezio_9_16(media_info, palette=None, ou
 
 
 def crea_story_immobile_al_meglio_scatto_9_16(media_info, palette=None, output_path=None):
-    """Grafica 9:16 'Il tuo immobile al meglio, in ogni scatto' personalizzata Immobiliare Giancani."""
+    """Grafica 9:16 'Il tuo immobile al meglio, in ogni scatto' con colori del giorno settimanale."""
     W, H = 1080, 1920
-    green_dark = (8, 86, 40)
-    green_mid = (14, 118, 52)
-    lime = (212, 245, 58)
-    white = (255, 255, 255)
+    t = _get_tema_giorno_settimana(palette)
+    dark, accent, white = t["dark"], t["light"], t["white"]
 
     # Sfondo sfocato dalla foto dell'immobile
     bg_photo = get_clean_property_photo(media_info, target_size=(W, H))
     if bg_photo:
         canvas = bg_photo.filter(ImageFilter.GaussianBlur(radius=18)).convert("RGBA")
     else:
-        canvas = Image.new("RGBA", (W, H), (22, 72, 42, 255))
+        canvas = Image.new("RGBA", (W, H), (*dark, 255))
 
-    # Overlay gradiente scuro verde in alto e in basso per massima leggibilità
+    # Overlay gradiente nel colore del giorno
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ov_draw = ImageDraw.Draw(overlay)
-    ov_draw.rectangle([0, 0, W, H], fill=(10, 38, 22, 105))
+    ov_draw.rectangle([0, 0, W, H], fill=(*dark, 110))
     for y in range(0, 680):
         alpha = int(195 * (1.0 - y / 680.0))
-        ov_draw.line([(0, y), (W, y)], fill=(8, 68, 32, alpha))
+        ov_draw.line([(0, y), (W, y)], fill=(*dark, alpha))
     for y in range(1380, H):
         alpha = int(230 * ((y - 1380) / float(H - 1380)))
-        ov_draw.line([(0, y), (W, y)], fill=(6, 78, 36, alpha))
+        ov_draw.line([(0, y), (W, y)], fill=(*dark, alpha))
     canvas = Image.alpha_composite(canvas, overlay).convert("RGB")
     draw = ImageDraw.Draw(canvas)
 
-    # Logo Immobiliare Giancani in alto su pillola bianca semi-trasparente
+    # Logo Immobiliare Giancani in alto su pillola bianca
     logo = get_logo_trasparente_ufficiale(max_w=380, max_h=105)
     if logo:
         pill_w = max(logo.width + 52, 340)
         pill_x = (W - pill_w) // 2
-        draw.rounded_rectangle([pill_x, 52, pill_x + pill_w, 168], radius=24, fill=(255, 255, 255))
+        draw.rounded_rectangle([pill_x, 52, pill_x + pill_w, 168], radius=24, fill=white)
         canvas.paste(logo, ((W - logo.width) // 2, 52 + (116 - logo.height) // 2), logo)
 
     zona = str((media_info or {}).get("zona") or "FAVARA (AG)").upper()[:28]
@@ -7186,48 +7255,42 @@ def crea_story_immobile_al_meglio_scatto_9_16(media_info, palette=None, output_p
     # Headline "Il tuo immobile / al meglio, / in ogni scatto."
     draw.text((W // 2, 305), "Il tuo immobile", font=get_font(74, bold=True), fill=white, anchor="mm")
 
-    # Pennellata lime evidenziata dietro "al meglio,"
-    draw.rounded_rectangle([140, 365, W - 140, 495], radius=48, fill=lime)
-    draw.polygon([(125, 420), (165, 382), (165, 478)], fill=lime)
-    draw.polygon([(W - 125, 438), (W - 165, 386), (W - 165, 482)], fill=lime)
-    draw.text((W // 2, 430), "al meglio,", font=get_font(84, bold=True), fill=green_dark, anchor="mm")
+    # Pennellata evidenziata nel colore chiaro/accento del giorno
+    draw.rounded_rectangle([140, 365, W - 140, 495], radius=48, fill=accent)
+    draw.polygon([(125, 420), (165, 382), (165, 478)], fill=accent)
+    draw.polygon([(W - 125, 438), (W - 165, 386), (W - 165, 482)], fill=accent)
+    draw.text((W // 2, 430), "al meglio,", font=get_font(84, bold=True), fill=dark, anchor="mm")
     draw.text((W // 2, 560), "in ogni scatto.", font=get_font(72, bold=True), fill=white, anchor="mm")
 
-    # Tratti luminosi decorativi in alto a destra
+    # Tratti luminosi decorativi
     draw.line([(875, 265), (900, 215)], fill=white, width=7)
     draw.line([(915, 290), (965, 250)], fill=white, width=7)
     draw.line([(925, 330), (985, 322)], fill=white, width=7)
 
     # Mirino fotocamera [ ] intorno allo smartphone con foto reale
     bx1, by1, bx2, by2 = 105, 675, W - 105, 1345
-    c_len = 88
-    cw = 9
+    c_len, cw = 88, 9
     for (x1, y1, dx, dy) in [
-        (bx1, by1, c_len, c_len),
-        (bx2, by1, -c_len, c_len),
-        (bx1, by2, c_len, -c_len),
-        (bx2, by2, -c_len, -c_len),
+        (bx1, by1, c_len, c_len), (bx2, by1, -c_len, c_len),
+        (bx1, by2, c_len, -c_len), (bx2, by2, -c_len, -c_len),
     ]:
         draw.line([(x1, y1), (x1 + dx, y1)], fill=white, width=cw)
         draw.line([(x1, y1), (x1, y1 + dy)], fill=white, width=cw)
 
     # Cornice smartphone orizzontale centrale
     sx1, sy1, sx2, sy2 = 165, 765, W - 165, 1255
-    draw.rounded_rectangle([sx1 - 16, sy1 - 16, sx2 + 16, sy2 + 16], radius=48, fill=(18, 22, 20), outline=(80, 90, 84), width=3)
-    # Tasto scatto laterale + indicatori HUD camera
+    draw.rounded_rectangle([sx1 - 16, sy1 - 16, sx2 + 16, sy2 + 16], radius=48, fill=(18, 22, 20), outline=accent, width=3)
     draw.ellipse([sx1 + 14, (sy1 + sy2) // 2 - 22, sx1 + 58, (sy1 + sy2) // 2 + 22], outline=white, width=4)
     draw.ellipse([sx2 - 54, (sy1 + sy2) // 2 - 22, sx2 - 10, (sy1 + sy2) // 2 + 22], fill=white)
-    # Foto nitida dentro lo schermo smartphone
     inner_photo = get_clean_property_photo(media_info, target_size=((sx2 - sx1) - 130, (sy2 - sy1) - 24))
     if inner_photo:
         canvas.paste(inner_photo, (sx1 + 65, sy1 + 12))
 
-    # Onda verde inferiore + linea lime accento
-    draw.rectangle([0, 1430, W, H], fill=green_dark)
-    draw.ellipse([-120, 1365, W + 120, 1515], fill=green_dark)
-    draw.arc([-80, 1730, W + 80, 1890], start=180, end=360, fill=lime, width=10)
+    # Onda inferiore nel colore del giorno + arco accento
+    draw.rectangle([0, 1430, W, H], fill=dark)
+    draw.ellipse([-120, 1365, W + 120, 1515], fill=dark)
+    draw.arc([-80, 1730, W + 80, 1890], start=180, end=360, fill=accent, width=10)
 
-    # 3 colonne benefici con icone vettoriali pulite
     cols = [
         ("camera", "Servizio\nfotografico\nprofessionale"),
         ("house", "Valorizzazione\ndegli spazi"),
@@ -7238,27 +7301,25 @@ def crea_story_immobile_al_meglio_scatto_9_16(media_info, palette=None, output_p
         cx = col_w * i + col_w // 2
         iy = 1525
         if i > 0:
-            draw.line([(col_w * i, 1480), (col_w * i, 1695)], fill=(200, 232, 210), width=3)
+            draw.line([(col_w * i, 1480), (col_w * i, 1695)], fill=t["soft"], width=3)
         if ico_type == "camera":
             draw.rounded_rectangle([cx - 46, iy - 28, cx + 46, iy + 32], radius=12, outline=white, width=5)
             draw.polygon([(cx - 18, iy - 28), (cx - 10, iy - 42), (cx + 10, iy - 42), (cx + 18, iy - 28)], outline=white, width=4)
-            draw.ellipse([cx - 19, iy - 16, cx + 19, iy + 22], outline=lime, width=5)
+            draw.ellipse([cx - 19, iy - 16, cx + 19, iy + 22], outline=accent, width=5)
         elif ico_type == "house":
             draw_house_icon(draw, cx, iy + 2, 74, white, width=5)
         else:
-            # Barre crescenti + freccia in alto
-            draw.rectangle([cx - 42, iy + 6, cx - 22, iy + 32], outline=lime, width=4)
-            draw.rectangle([cx - 12, iy - 10, cx + 8, iy + 32], outline=lime, width=4)
-            draw.rectangle([cx + 18, iy - 28, cx + 38, iy + 32], outline=lime, width=4)
-            draw.line([(cx - 38, iy - 8), (cx + 30, iy - 46)], fill=lime, width=5)
-            draw.line([(cx + 14, iy - 46), (cx + 32, iy - 46)], fill=lime, width=5)
-            draw.line([(cx + 32, iy - 46), (cx + 32, iy - 28)], fill=lime, width=5)
+            draw.rectangle([cx - 42, iy + 6, cx - 22, iy + 32], outline=accent, width=4)
+            draw.rectangle([cx - 12, iy - 10, cx + 8, iy + 32], outline=accent, width=4)
+            draw.rectangle([cx + 18, iy - 28, cx + 38, iy + 32], outline=accent, width=4)
+            draw.line([(cx - 38, iy - 8), (cx + 30, iy - 46)], fill=accent, width=5)
+            draw.line([(cx + 14, iy - 46), (cx + 32, iy - 46)], fill=accent, width=5)
+            draw.line([(cx + 32, iy - 46), (cx + 32, iy - 28)], fill=accent, width=5)
 
         draw.multiline_text((cx, 1630), label, font=get_font(28, bold=True), fill=white, anchor="mm", align="center", spacing=6)
 
-    # Contatti Immobiliare Giancani in basso
     draw.text((W // 2, 1825), "320 166 7156  •  Antonio Giancani", font=get_font(34, bold=True), fill=white, anchor="mm")
-    draw.text((W // 2, 1872), "Immobiliare Giancani  •  Corso Vittorio Veneto 151, Favara (AG)", font=get_font(24, bold=False), fill=(212, 238, 220), anchor="mm")
+    draw.text((W // 2, 1872), "Immobiliare Giancani  •  Corso Vittorio Veneto 151, Favara (AG)", font=get_font(24, bold=False), fill=t["soft"], anchor="mm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
@@ -7267,30 +7328,26 @@ def crea_story_immobile_al_meglio_scatto_9_16(media_info, palette=None, output_p
 
 
 def crea_story_valutazione_gratuita_modern_9_16(media_info, palette=None, output_path=None):
-    """Grafica 9:16 'Valutazione Gratuita' personalizzata Immobiliare Giancani."""
+    """Grafica 9:16 'Valutazione Gratuita' con colori del giorno settimanale."""
     W, H = 1080, 1920
-    green_dark = (10, 68, 30)
-    green_main = (24, 138, 42)
-    green_mint = (224, 244, 228)
-    text_dark = (16, 26, 20)
-    white = (255, 255, 255)
+    t = _get_tema_giorno_settimana(palette)
 
     # Sfondo luminoso sfocato con foto dell'immobile
     bg_photo = get_clean_property_photo(media_info, target_size=(W, H))
     if bg_photo:
         canvas = bg_photo.filter(ImageFilter.GaussianBlur(radius=10)).convert("RGBA")
-        veil = Image.new("RGBA", (W, H), (248, 251, 248, 205))
+        veil = Image.new("RGBA", (W, H), (*t["bg_light"], 208))
         canvas = Image.alpha_composite(canvas, veil).convert("RGB")
     else:
-        canvas = Image.new("RGB", (W, H), (245, 249, 246))
+        canvas = Image.new("RGB", (W, H), t["bg_light"])
 
     draw = ImageDraw.Draw(canvas)
 
-    # Nastri diagonali decorativi in alto a sinistra e in basso a sinistra
-    draw.polygon([(0, 0), (310, 0), (0, 210)], fill=green_dark)
-    draw.polygon([(0, 0), (195, 0), (0, 132)], fill=green_main)
-    draw.polygon([(0, H - 180), (490, H), (0, H)], fill=green_dark)
-    draw.polygon([(0, H - 115), (360, H), (0, H)], fill=green_main)
+    # Nastri diagonali decorativi nel colore del giorno
+    draw.polygon([(0, 0), (310, 0), (0, 210)], fill=t["dark"])
+    draw.polygon([(0, 0), (195, 0), (0, 132)], fill=t["main"])
+    draw.polygon([(0, H - 180), (490, H), (0, H)], fill=t["dark"])
+    draw.polygon([(0, H - 115), (360, H), (0, H)], fill=t["main"])
 
     # Logo Immobiliare Giancani centrato
     logo = get_logo_trasparente_ufficiale(max_w=460, max_h=140)
@@ -7299,68 +7356,364 @@ def crea_story_valutazione_gratuita_modern_9_16(media_info, palette=None, output
 
     # Località tra due trattini
     zona = str((media_info or {}).get("zona") or "FAVARA (AG)").upper()[:26]
-    draw.text((W // 2, 425), zona, font=get_font(40, bold=True), fill=text_dark, anchor="mm")
-    draw.line([(205, 425), (345, 425)], fill=green_dark, width=4)
-    draw.line([(735, 425), (875, 425)], fill=green_dark, width=4)
+    draw.text((W // 2, 425), zona, font=get_font(40, bold=True), fill=t["text_dark"], anchor="mm")
+    draw.line([(205, 425), (345, 425)], fill=t["dark"], width=4)
+    draw.line([(735, 425), (875, 425)], fill=t["dark"], width=4)
 
     # Titolone "Valutazione gratuita"
-    draw.text((W // 2, 575), "Valutazione", font=get_font(118, bold=True), fill=green_dark, anchor="mm")
-    draw.text((W // 2, 705), "gratuita", font=get_font(124, bold=True), fill=green_main, anchor="mm")
+    draw.text((W // 2, 575), "Valutazione", font=get_font(118, bold=True), fill=t["dark"], anchor="mm")
+    draw.text((W // 2, 705), "gratuita", font=get_font(124, bold=True), fill=t["main"], anchor="mm")
 
-    # Sottotitolo e linea verde
-    draw.text((W // 2, 818), "Scopri il valore reale della tua casa", font=get_font(44, bold=True), fill=text_dark, anchor="mm")
-    draw.rounded_rectangle([W // 2 - 110, 862, W // 2 + 110, 874], radius=6, fill=green_main)
+    draw.text((W // 2, 818), "Scopri il valore reale della tua casa", font=get_font(44, bold=True), fill=t["text_dark"], anchor="mm")
+    draw.rounded_rectangle([W // 2 - 110, 862, W // 2 + 110, 874], radius=6, fill=t["accent"])
 
-    # 3 card bianche affiancate con icona vettoriale in cerchio verde menta
-    cards = [
-        ("chart", "Analisi\ndi mercato"),
-        ("house_doc", "Stima\nprofessionale"),
-        ("check", "Senza\nimpegno"),
-    ]
+    # 3 card bianche affiancate con icona vettoriale
+    cards = [("chart", "Analisi\ndi mercato"), ("house_doc", "Stima\nprofessionale"), ("check", "Senza\nimpegno")]
     cw, ch, gap = 300, 320, 30
-    total_w = 3 * cw + 2 * gap
-    start_x = (W - total_w) // 2
+    start_x = (W - (3 * cw + 2 * gap)) // 2
     cy_top = 930
     for i, (ico_type, label) in enumerate(cards):
         cx1 = start_x + i * (cw + gap)
         cx_mid = cx1 + cw // 2
-        # Ombra leggera + card bianca
-        draw.rounded_rectangle([cx1 + 4, cy_top + 6, cx1 + cw + 4, cy_top + ch + 6], radius=34, fill=(215, 228, 218))
-        draw.rounded_rectangle([cx1, cy_top, cx1 + cw, cy_top + ch], radius=34, fill=white, outline=(228, 238, 230), width=2)
-        # Cerchio menta
-        draw.ellipse([cx_mid - 82, cy_top + 32, cx_mid + 82, cy_top + 196], fill=green_mint)
+        draw.rounded_rectangle([cx1 + 4, cy_top + 6, cx1 + cw + 4, cy_top + ch + 6], radius=34, fill=t["soft"])
+        draw.rounded_rectangle([cx1, cy_top, cx1 + cw, cy_top + ch], radius=34, fill=t["white"], outline=t["soft"], width=2)
+        draw.ellipse([cx_mid - 82, cy_top + 32, cx_mid + 82, cy_top + 196], fill=t["soft"])
         iy = cy_top + 114
-
         if ico_type == "chart":
-            draw.rectangle([cx_mid - 42, iy + 8, cx_mid - 22, iy + 36], fill=green_dark)
-            draw.rectangle([cx_mid - 10, iy - 12, cx_mid + 10, iy + 36], fill=green_dark)
-            draw.rectangle([cx_mid + 22, iy - 32, cx_mid + 42, iy + 36], fill=green_dark)
-            draw.line([(cx_mid - 42, iy - 4), (cx_mid + 34, iy - 48)], fill=green_main, width=6)
-            draw.line([(cx_mid + 16, iy - 48), (cx_mid + 36, iy - 48)], fill=green_main, width=6)
-            draw.line([(cx_mid + 36, iy - 48), (cx_mid + 36, iy - 28)], fill=green_main, width=6)
+            draw.rectangle([cx_mid - 42, iy + 8, cx_mid - 22, iy + 36], fill=t["dark"])
+            draw.rectangle([cx_mid - 10, iy - 12, cx_mid + 10, iy + 36], fill=t["dark"])
+            draw.rectangle([cx_mid + 22, iy - 32, cx_mid + 42, iy + 36], fill=t["dark"])
+            draw.line([(cx_mid - 42, iy - 4), (cx_mid + 34, iy - 48)], fill=t["main"], width=6)
+            draw.line([(cx_mid + 16, iy - 48), (cx_mid + 36, iy - 48)], fill=t["main"], width=6)
+            draw.line([(cx_mid + 36, iy - 48), (cx_mid + 36, iy - 28)], fill=t["main"], width=6)
         elif ico_type == "house_doc":
-            draw.polygon([(cx_mid - 48, iy - 4), (cx_mid, iy - 46), (cx_mid + 48, iy - 4)], outline=green_dark, width=6)
-            draw.rectangle([cx_mid - 36, iy - 4, cx_mid + 36, iy + 40], outline=green_dark, width=6)
-            draw.line([(cx_mid - 18, iy + 8), (cx_mid + 18, iy + 8)], fill=green_main, width=5)
-            draw.line([(cx_mid - 18, iy + 22), (cx_mid + 10, iy + 22)], fill=green_main, width=5)
+            draw.polygon([(cx_mid - 48, iy - 4), (cx_mid, iy - 46), (cx_mid + 48, iy - 4)], outline=t["dark"], width=6)
+            draw.rectangle([cx_mid - 36, iy - 4, cx_mid + 36, iy + 40], outline=t["dark"], width=6)
+            draw.line([(cx_mid - 18, iy + 8), (cx_mid + 18, iy + 8)], fill=t["main"], width=5)
+            draw.line([(cx_mid - 18, iy + 22), (cx_mid + 10, iy + 22)], fill=t["main"], width=5)
         else:
-            draw.ellipse([cx_mid - 42, iy - 42, cx_mid + 42, iy + 42], fill=green_main)
-            draw.line([(cx_mid - 20, iy + 2), (cx_mid - 4, iy + 18), (cx_mid + 24, iy - 16)], fill=white, width=8)
+            draw.ellipse([cx_mid - 42, iy - 42, cx_mid + 42, iy + 42], fill=t["main"])
+            draw.line([(cx_mid - 20, iy + 2), (cx_mid - 4, iy + 18), (cx_mid + 24, iy - 16)], fill=t["white"], width=8)
+        draw.multiline_text((cx_mid, cy_top + 258), label, font=get_font(31, bold=True), fill=t["text_dark"], anchor="mm", align="center", spacing=4)
 
-        draw.multiline_text((cx_mid, cy_top + 258), label, font=get_font(31, bold=True), fill=text_dark, anchor="mm", align="center", spacing=4)
+    draw.rounded_rectangle([225, 1320, W - 225, 1445], radius=62, fill=t["btn"])
+    draw.text((W // 2, 1383), "Prenota ora  >", font=get_font(54, bold=True), fill=t["white"], anchor="mm")
 
-    # Pulsante CTA "Prenota ora >"
-    draw.rounded_rectangle([225, 1320, W - 225, 1445], radius=62, fill=green_main)
-    draw.text((W // 2, 1383), "Prenota ora  >", font=get_font(54, bold=True), fill=white, anchor="mm")
+    draw.text((W // 2, 1495), "Contattaci per la tua valutazione", font=get_font(36, bold=True), fill=t["text_dark"], anchor="mm")
+    draw.rounded_rectangle([W // 2 - 115, 1536, W // 2 + 115, 1546], radius=5, fill=t["accent"])
 
-    # Sottotitolo CTA e linea verde
-    draw.text((W // 2, 1495), "Contattaci per la tua valutazione", font=get_font(36, bold=True), fill=text_dark, anchor="mm")
-    draw.rounded_rectangle([W // 2 - 115, 1536, W // 2 + 115, 1546], radius=5, fill=green_main)
+    draw.rounded_rectangle([140, 1595, W - 140, 1745], radius=28, fill=t["white"], outline=t["main"], width=3)
+    draw.text((W // 2, 1645), "320 166 7156  •  Antonio Giancani", font=get_font(40, bold=True), fill=t["dark"], anchor="mm")
+    draw.text((W // 2, 1702), "Corso Vittorio Veneto 151, Favara (AG)", font=get_font(30, bold=False), fill=t["text_dark"], anchor="mm")
 
-    # Dati di contatto Immobiliare Giancani ben leggibili
-    draw.rounded_rectangle([140, 1595, W - 140, 1745], radius=28, fill=(255, 255, 255), outline=green_main, width=3)
-    draw.text((W // 2, 1645), "320 166 7156  •  Antonio Giancani", font=get_font(40, bold=True), fill=green_dark, anchor="mm")
-    draw.text((W // 2, 1702), "Corso Vittorio Veneto 151, Favara (AG)", font=get_font(30, bold=False), fill=text_dark, anchor="mm")
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_cornice_zona_pin_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Cornice Zona & Pin Location' (full-bleed + banner avorio + colori del giorno)."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    photo = get_clean_property_photo(media_info, target_size=(W, H))
+    canvas = photo.convert("RGB") if photo else Image.new("RGB", (W, H), t["dark"])
+    draw = ImageDraw.Draw(canvas)
+
+    # Sottile cornice bianca interna
+    draw.rectangle([28, 28, W - 28, H - 28], outline=t["white"], width=3)
+
+    # Banner orizzontale avorio in alto a destra con barre laterali colore del giorno
+    bx1, by1, bx2, by2 = 240, 110, W - 52, 310
+    draw.rectangle([bx1, by1, bx2, by2], fill=t["ivory"])
+    draw.rectangle([bx1 + 26, by1 + 38, bx1 + 34, by2 - 38], fill=t["accent"])
+    draw.rectangle([bx2 - 12, by1, bx2, by2], fill=t["dark"])
+
+    zona = str((media_info or {}).get("zona") or "FAVARA (AG)").upper()[:22]
+    indirizzo = str((media_info or {}).get("indirizzo") or "Corso Vittorio Veneto 151").upper()[:32]
+    draw.text((bx2 - 115, by1 + 78), zona, font=get_font(50, bold=True, font_type="serif"), fill=t["dark"], anchor="rm")
+    draw.text((bx2 - 115, by1 + 148), indirizzo, font=get_font(24, bold=True), fill=t["main"], anchor="rm")
+    draw_pin_icon(draw, bx2 - 64, by1 + 110, 44, t["dark"])
+
+    # Pillola contatti discreta in basso a sinistra
+    draw.rounded_rectangle([54, H - 140, 640, H - 56], radius=16, fill=t["ivory"])
+    draw.rectangle([54, H - 140, 68, H - 56], fill=t["accent"])
+    draw.text((92, H - 109), "IMMOBILIARE GIANCANI", font=get_font(22, bold=True), fill=t["dark"], anchor="lm")
+    draw.text((92, H - 78), "320 166 7156  •  Antonio Giancani", font=get_font(24, bold=False), fill=t["main"], anchor="lm")
+
+    _paste_logo_badge_corner(canvas, draw, W, H, t, size=112, margin=48)
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_editorial_copertina_minimal_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Editorial Copertina Minimal' (full-bleed + serif + barra bicolore del giorno)."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    photo = get_clean_property_photo(media_info, target_size=(W, H))
+    canvas = photo.convert("RGBA") if photo else Image.new("RGBA", (W, H), (*t["dark"], 255))
+
+    # Gradiente scuro inferiore tinto col colore del giorno
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    for y in range(1050, H):
+        alpha = int(225 * ((y - 1050) / float(H - 1050)))
+        od.line([(0, y), (W, y)], fill=(*t["dark"], alpha))
+    canvas = Image.alpha_composite(canvas, overlay).convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+
+    # Sottile cornice bianca interna
+    draw.rectangle([30, 30, W - 30, H - 30], outline=t["white"], width=3)
+
+    # Logo o icona casa centrale con due linee orizzontali
+    line_y = 1405
+    draw.line([(95, line_y), (450, line_y)], fill=t["white"], width=2)
+    draw.line([(W - 450, line_y), (W - 95, line_y)], fill=t["white"], width=2)
+    draw_house_icon(draw, W // 2, line_y, 74, t["white"], width=5)
+
+    # Titolo serif elegante maiuscolo
+    titolo = str((media_info or {}).get("titolo") or "OCCASIONE IMMOBILIARE").upper()[:28]
+    draw_fitted_text(draw, titolo, (70, 1465, W - 70, 1595), max_font_size=76, min_font_size=36,
+                     font_type="serif", bold=True, color=t["white"], align="center")
+
+    # Barra divisoria bicolore del giorno
+    draw.rectangle([W // 2 - 120, 1620, W // 2, 1630], fill=t["light"])
+    draw.rectangle([W // 2, 1620, W // 2 + 120, 1630], fill=t["accent"])
+
+    # Meta info
+    zona = str((media_info or {}).get("zona") or "FAVARA (AG)").upper()
+    mq = formatta_metri_quadri((media_info or {}).get("mq") or "")
+    prezzo = str((media_info or {}).get("prezzo") or "").strip()
+    meta_parts = ["IMMOBILIARE GIANCANI", zona]
+    if mq:
+        meta_parts.append(mq)
+    if prezzo:
+        meta_parts.append(prezzo)
+    draw.text((W // 2, 1685), "  ·  ".join(meta_parts)[:58], font=get_font(25, bold=True), fill=t["white"], anchor="mm")
+    draw.text((W // 2, 1745), "Corso Vittorio Veneto 151  •  320 166 7156  •  Antonio Giancani",
+              font=get_font(24, bold=False), fill=t["soft"], anchor="mm")
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_doppia_foto_split_etichette_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Doppia Foto Split con Etichette' su sfondo avorio e colori del giorno."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    canvas = Image.new("RGB", (W, H), t["ivory"])
+    draw = ImageDraw.Draw(canvas)
+
+    # Header compatto con logo Immobiliare Giancani
+    logo = get_logo_trasparente_ufficiale(max_w=360, max_h=95)
+    if logo:
+        canvas.paste(logo, (44, 38), logo)
+    draw.text((W - 44, 68), "320 166 7156", font=get_font(34, bold=True), fill=t["dark"], anchor="rm")
+    draw.text((W - 44, 106), "Antonio Giancani  •  Favara (AG)", font=get_font(22, bold=False), fill=t["main"], anchor="rm")
+    draw.rectangle([38, 146, W - 38, 154], fill=t["accent"])
+
+    # Due grandi riquadri fotografici sovrapposti
+    box_h = 770
+    top_y, bot_y = 180, 982
+    p1 = get_clean_property_photo(media_info, target_size=(W - 76, box_h))
+    if p1:
+        canvas.paste(p1, (38, top_y))
+        # Seconda foto: leggermente zoomata per mostrare un dettaglio diverso se unica
+        pw, ph = p1.size
+        p2 = p1.crop((int(pw * 0.1), int(ph * 0.1), int(pw * 0.9), int(ph * 0.9))).resize((W - 76, box_h), Image.Resampling.LANCZOS)
+        canvas.paste(p2, (38, bot_y))
+    else:
+        draw.rectangle([38, top_y, W - 38, top_y + box_h], fill=t["soft"])
+        draw.rectangle([38, bot_y, W - 38, bot_y + box_h], fill=t["soft"])
+
+    # Etichette avorio con barra verticale del giorno
+    mq = formatta_metri_quadri((media_info or {}).get("mq") or "")
+    titolo = str((media_info or {}).get("titolo") or "SPAZI LUMINOSI E CURATI").upper()
+    lbl1 = f"{mq}  •  {titolo}" if mq else titolo
+    zona = str((media_info or {}).get("zona") or "FAVARA (AG)").upper()
+    ind = str((media_info or {}).get("indirizzo") or "Corso Vittorio Veneto 151").upper()
+    lbl2 = f"{zona}  •  {ind}"
+
+    for ly, lbl in [(top_y + 34, lbl1[:40]), (bot_y + 34, lbl2[:42])]:
+        draw.rectangle([62, ly, 690, ly + 66], fill=t["ivory"])
+        draw.rectangle([62, ly, 72, ly + 66], fill=t["main"])
+        draw.text((92, ly + 33), lbl, font=get_font(25, bold=True), fill=t["dark"], anchor="lm")
+
+    # Barra footer con indirizzo e badge logo
+    draw.rectangle([38, 1785, W - 38, 1875], fill=t["dark"])
+    draw.text((68, 1830), "Corso Vittorio Veneto 151, Favara (AG)  •  Immobiliare Giancani",
+              font=get_font(26, bold=True), fill=t["white"], anchor="lm")
+    _paste_logo_badge_corner(canvas, draw, W, H, t, size=98, margin=46)
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_sidebar_vetro_dettagli_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Sidebar Vetro Dettagli' con pannello traslucido nel colore del giorno."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    photo = get_clean_property_photo(media_info, target_size=(W, H))
+    canvas = photo.convert("RGBA") if photo else Image.new("RGBA", (W, H), (*t["dark"], 255))
+
+    # Pannello laterale sinistro semitrasparente nel colore del giorno
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    sx1, sy1, sx2, sy2 = 52, 84, 445, H - 84
+    od.rectangle([sx1, sy1, sx2, sy2], fill=(*t["dark"], 212))
+    canvas = Image.alpha_composite(canvas, overlay).convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+
+    # Sottile cornice bianca esterna + bordo sidebar
+    draw.rectangle([28, 28, W - 28, H - 28], outline=t["white"], width=3)
+    draw.rectangle([sx1, sy1, sx2, sy2], outline=t["white"], width=3)
+
+    cx = (sx1 + sx2) // 2
+    draw.text((cx, sy1 + 90), "DETTAGLI", font=get_font(34, bold=True), fill=t["white"], anchor="mm")
+    draw.line([(sx1 + 42, sy1 + 145), (sx2 - 42, sy1 + 145)], fill=t["white"], width=2)
+
+    # Icona metratura / casa
+    draw_vector_ruler_sqm(draw, cx, sy1 + 310, 82, t["light"], width=5)
+    mq = formatta_metri_quadri((media_info or {}).get("mq") or "") or "DISPONIBILE"
+    draw.text((cx, sy1 + 440), mq, font=get_font(58, bold=True), fill=t["white"], anchor="mm")
+    tipologia = str((media_info or {}).get("tipologia") or "IMMOBILE IN VENDITA").upper()[:24]
+    draw.text((cx, sy1 + 515), tipologia, font=get_font(24, bold=True), fill=t["soft"], anchor="mm")
+
+    draw.line([(cx - 42, sy1 + 610), (cx + 42, sy1 + 610)], fill=t["white"], width=2)
+
+    # Zona & Indirizzo
+    zona = str((media_info or {}).get("zona") or "FAVARA (AG)").upper()[:18]
+    ind = str((media_info or {}).get("indirizzo") or "Corso Vittorio Veneto 151").upper()[:24]
+    draw.text((cx, sy1 + 740), zona, font=get_font(44, bold=True), fill=t["white"], anchor="mm")
+    draw.text((cx, sy1 + 810), ind, font=get_font(22, bold=True), fill=t["soft"], anchor="mm")
+
+    # Contatti dentro sidebar
+    draw.text((cx, sy1 + 1090), "320 166 7156", font=get_font(36, bold=True), fill=t["white"], anchor="mm")
+    draw.text((cx, sy1 + 1138), "Antonio Giancani", font=get_font(24, bold=False), fill=t["soft"], anchor="mm")
+
+    # Badge prezzo in fondo alla sidebar nel colore accento del giorno
+    prezzo = str((media_info or {}).get("prezzo") or "INFO IN AGENZIA").strip()
+    draw.rectangle([sx1 + 40, sy2 - 170, sx2 - 40, sy2 - 70], fill=t["accent"])
+    draw.text((cx, sy2 - 120), f"{prezzo}"[:18], font=get_font(34, bold=True), fill=t["white"], anchor="mm")
+
+    _paste_logo_badge_corner(canvas, draw, W, H, t, size=112, margin=48)
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_footer_brand_panorama_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Footer Brand Panorama' con foto ampia, tagline e colori del giorno."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    canvas = Image.new("RGB", (W, H), t["ivory"])
+    draw = ImageDraw.Draw(canvas)
+
+    # Grande fotografia immersiva superiore
+    split_y = 1490
+    photo = get_clean_property_photo(media_info, target_size=(W, split_y))
+    if photo:
+        canvas.paste(photo, (0, 0))
+    else:
+        draw.rectangle([0, 0, W, split_y], fill=t["dark"])
+
+    # Barra orizzontale netta nel colore del giorno
+    draw.rectangle([0, split_y, W, split_y + 18], fill=t["dark"])
+
+    # Footer pulito avorio con Logo a sinistra e dati Immobiliare Giancani a destra
+    logo = get_logo_trasparente_ufficiale(max_w=390, max_h=160)
+    if logo:
+        canvas.paste(logo, (58, split_y + 125), logo)
+
+    draw.text((W - 58, split_y + 128), "Trasparenza, Professionalità, Territorio.",
+              font=get_font(31, bold=True, font_type="serif"), fill=t["dark"], anchor="rm")
+    draw.text((W - 58, split_y + 195), "Corso Vittorio Veneto 151, Favara (AG)",
+              font=get_font(26, bold=False), fill=t["text_dark"], anchor="rm")
+    draw.text((W - 58, split_y + 242), "320 166 7156  •  Antonio Giancani",
+              font=get_font(28, bold=True), fill=t["main"], anchor="rm")
+
+    # Barra finale accento del giorno sul bordo inferiore
+    draw.rectangle([0, H - 28, W, H], fill=t["accent"])
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_nuova_costruzione_pillole_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Vendesi Immobili & Pillole Caratteristiche' con colori del giorno settimanale."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    canvas = Image.new("RGB", (W, H), t["dark"])
+    draw = ImageDraw.Draw(canvas)
+
+    # Foto superiore hero
+    photo_h = 840
+    photo = get_clean_property_photo(media_info, target_size=(W, photo_h))
+    if photo:
+        canvas.paste(photo, (0, 0))
+
+    # Logo in alto a sinistra su pillola bianca
+    logo = get_logo_trasparente_ufficiale(max_w=300, max_h=88)
+    if logo:
+        draw.rounded_rectangle([38, 42, 38 + logo.width + 36, 148], radius=22, fill=t["white"])
+        canvas.paste(logo, (56, 42 + (106 - logo.height) // 2), logo)
+
+    # Badge in alto a destra nel colore accento del giorno
+    badge_txt = str((media_info or {}).get("stato") or "IN ESCLUSIVA").upper()[:20]
+    draw.rounded_rectangle([W - 390, 52, W - 38, 134], radius=41, fill=t["accent"])
+    draw.text((W - 214, 93), badge_txt, font=get_font(27, bold=True), fill=t["dark"], anchor="mm")
+
+    # Banner pillola sovrapposto tra foto e sezione scura
+    tipologia = str((media_info or {}).get("tipologia") or "VENDESI IMMOBILE").upper()[:24]
+    draw.rounded_rectangle([42, photo_h - 56, W - 42, photo_h + 62], radius=32, fill=t["btn"])
+    draw.text((W // 2, photo_h + 3), tipologia, font=get_font(56, bold=True), fill=t["white"], anchor="mm")
+
+    # Titolo e indirizzo
+    titolo = str((media_info or {}).get("titolo") or "OCCASIONE A FAVARA").upper()[:28]
+    zona = str((media_info or {}).get("zona") or "Favara (AG)").strip()
+    ind = str((media_info or {}).get("indirizzo") or "Corso Vittorio Veneto 151").strip()
+    draw.text((W // 2, photo_h + 150), titolo, font=get_font(60, bold=True), fill=t["white"], anchor="mm")
+    draw.text((W // 2, photo_h + 215), f"{ind}  •  {zona}"[:48], font=get_font(33, bold=False), fill=t["soft"], anchor="mm")
+
+    # Griglia 2x3 di pillole caratteristiche con bordo chiaro
+    m = media_info or {}
+    mq = formatta_metri_quadri(m.get("mq") or "") or "AMPI SPAZI"
+    camere = f"{m.get('camere')} CAMERE" if m.get("camere") else "LUMINOSO"
+    bagni = f"{m.get('bagni')} BAGNI" if m.get("bagni") else "PRONTO"
+    classe = str(m.get("classe_energetica") or "OTTIMO STATO").upper()[:16]
+    prezzo = str(m.get("prezzo") or "INFO IN SEDE").upper()[:16]
+    pills = [mq, camere, bagni, classe, prezzo, "FAVARA (AG)"]
+
+    pw, ph, gx, gy = 310, 108, 28, 24
+    start_x = (W - (3 * pw + 2 * gx)) // 2
+    start_y = photo_h + 285
+    for idx, ptxt in enumerate(pills):
+        r, c = idx // 3, idx % 3
+        px1 = start_x + c * (pw + gx)
+        py1 = start_y + r * (ph + gy)
+        draw.rounded_rectangle([px1, py1, px1 + pw, py1 + ph], radius=24, fill=t["main"], outline=t["soft"], width=2)
+        draw.text((px1 + pw // 2, py1 + ph // 2), ptxt[:18], font=get_font(30, bold=True), fill=t["white"], anchor="mm")
+
+    # Riga highlight in accento
+    draw.text((W // 2, start_y + 298), "Prenota una visita  •  Antonio Giancani",
+              font=get_font(38, bold=True), fill=t["accent"], anchor="mm")
+
+    # CTA grande inferiore con telefono Immobiliare Giancani
+    cta_y = start_y + 356
+    draw.rounded_rectangle([42, cta_y, W - 42, cta_y + 230], radius=34, fill=t["btn"])
+    draw.text((W // 2, cta_y + 62), "INFO E DISPONIBILITÀ", font=get_font(32, bold=True), fill=t["white"], anchor="mm")
+    draw.text((W // 2, cta_y + 148), "320 166 7156", font=get_font(84, bold=True), fill=t["white"], anchor="mm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
