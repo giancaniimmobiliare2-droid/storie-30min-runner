@@ -802,7 +802,7 @@ def crea_story_marketing_banner_9_16(media_info, palette=None, output_path=None)
     font_sub = get_font(16, bold=False, font_type="sans")
 
     draw_fitted_text(draw, titolo, (text_area_x, 42, W - text_area_x - 30, 44), max_font_size=32, min_font_size=18, bold=True, fill=palette["text_primary"])
-    draw.text((text_area_x, 92), f"📍 {zona}", font=font_localita, fill=palette["accent"])
+    draw.text((text_area_x, 92), f"{zona}", font=font_localita, fill=palette["accent"])
     draw.text((text_area_x, 134), "ESCLUSIVA RESIDENZIALE • IMMOBILIARE GIANCANI", font=font_sub, fill=palette["text_secondary"])
 
     draw.line([(0, header_h), (W, header_h)], fill=palette["accent"], width=3)
@@ -876,10 +876,10 @@ def crea_story_marketing_banner_9_16(media_info, palette=None, output_path=None)
 
     specs_y = foto_y + foto_h - 75
     badge_items = [
-        f"📐 {mq_str}",
-        "🚪 5 LOCALI",
-        "🌅 VISTA PANORAMICA",
-        "✨ RIFINITO"
+        f"{mq_str}",
+        "5 LOCALI",
+        "VISTA PANORAMICA",
+        "RIFINITO"
     ]
     bx = 35
     font_spec = get_font(18, bold=True, font_type="sans")
@@ -976,7 +976,7 @@ def crea_story_marketing_banner_9_16(media_info, palette=None, output_path=None)
         width=2
     )
     font_btn = get_font(26, bold=True, font_type="sans")
-    btn_txt = "👉 CHIEDI INFORMAZIONI ADESSO"
+    btn_txt = "CHIEDI INFORMAZIONI ADESSO"
     bw = font_btn.getbbox(btn_txt)[2] - font_btn.getbbox(btn_txt)[0]
     draw.text(((W - bw) // 2, btn_y + 18), btn_txt, font=font_btn, fill=(255, 255, 255, 255))
 
@@ -987,7 +987,7 @@ def crea_story_marketing_banner_9_16(media_info, palette=None, output_path=None)
     font_contacts = get_font(20, bold=True, font_type="sans")
     font_brand_bottom = get_font(21, bold=True, font_type="serif")
 
-    contacts_txt = "📍 Corso Vittorio Veneto 151, Favara (AG) • 📞 Tel. 320 166 7156"
+    contacts_txt = "Corso Vittorio Veneto 151, Favara (AG) • Tel. 320 166 7156"
     cw = font_contacts.getbbox(contacts_txt)[2] - font_contacts.getbbox(contacts_txt)[0]
     draw.text(((W - cw) // 2, bottom_bar_y + 16), contacts_txt, font=font_contacts, fill=palette["bottom_bar_txt"])
 
@@ -1061,14 +1061,14 @@ def crea_story_splitscreen_9_16(media_info, palette=None, output_path=None):
     font_tit = get_font(30, bold=True, font_type="sans")
     font_zn = get_font(20, bold=False, font_type="sans")
     draw_fitted_text(draw, titolo, (box_x + 35, info_y, box_w - 70, 42), max_font_size=30, min_font_size=18, bold=True, fill=palette["primary_dark"][:3])
-    draw.text((box_x + 35, info_y + 45), f"📍 {zona}", font=font_zn, fill=palette["primary_mid"][:3])
+    draw.text((box_x + 35, info_y + 45), f"{zona}", font=font_zn, fill=palette["primary_mid"][:3])
 
     p_box_w = 260
     draw.rounded_rectangle([box_x + 35, info_y + 90, box_x + 35 + p_box_w, info_y + 145], radius=10, fill=palette["badge_bg"])
     draw.text((box_x + 50, info_y + 102), prezzo, font=get_font(24, bold=True, font_type="sans"), fill=palette["badge_txt"])
 
     draw.rounded_rectangle([box_x + 35 + p_box_w + 20, info_y + 90, box_x + box_w - 35, info_y + 145], radius=10, fill=(240, 243, 248, 255), outline=palette["border_color"], width=1)
-    draw.text((box_x + 35 + p_box_w + 35, info_y + 104), f"📐 {mq}", font=get_font(20, bold=True, font_type="sans"), fill=palette["primary_dark"][:3])
+    draw.text((box_x + 35 + p_box_w + 35, info_y + 104), f"{mq}", font=get_font(20, bold=True, font_type="sans"), fill=palette["primary_dark"][:3])
 
     testo_f = str(media_info.get('testoF', 'Immobile di alto profilo con finiture di pregio, ampi spazi luminosi e vista aperta. — Immobiliare Giancani'))
     if "immobiliare giancani" not in testo_f.lower():
@@ -1140,7 +1140,7 @@ def crea_story_luxury_glass_9_16(media_info, palette=None, output_path=None):
 
     dy = card_y + foto_inner_h + 35
     draw_fitted_text(draw, titolo, (card_x + 35, dy, card_w - 70, 42), max_font_size=32, min_font_size=18, bold=True, fill=(255, 255, 255, 255))
-    draw.text((card_x + 35, dy + 48), f"💎 {prezzo} • 📐 {mq}", font=get_font(24, bold=True, font_type="sans"), fill=palette["accent"])
+    draw.text((card_x + 35, dy + 48), f"{prezzo} • {mq}", font=get_font(24, bold=True, font_type="sans"), fill=palette["accent"])
 
     testo_f = str(media_info.get('testoF', 'Un connubio perfetto tra design contemporaneo, comfort e posizione strategica ad Agrigento e Favara. — Immobiliare Giancani'))
     if "immobiliare giancani" not in testo_f.lower():
@@ -1594,7 +1594,7 @@ def crea_story_casait_card_9_16(media_info, palette=None, output_path=None):
     mq_str = formatta_metri_quadri(media_info.get("mq", "120"))
     locali = str(media_info.get("locali", "4"))
     bagni  = str(media_info.get("bagni", "1"))
-    badges = [(f"{locali}", "▦"), (f"{bagni}", "🛁"), (mq_str.split()[0], "📐")]
+    badges = [(f"{locali}", "VAN"), (f"{bagni}", "BAG"), (mq_str.split()[0], "MQ")]
     badge_w, badge_h = 150, 90
     badges_total_w = len(badges) * (badge_w + 10) - 10
     badges_x_start = W - CARD_MARGIN - badges_total_w
@@ -1616,7 +1616,7 @@ def crea_story_casait_card_9_16(media_info, palette=None, output_path=None):
     draw.rounded_rectangle([(CTA_X, CTA_Y), (CTA_X + CTA_W, CTA_Y + CTA_H)],
                             radius=55, fill=palette["accent"][:3] + (255,))
     font_cta = get_font(52, bold=True, font_type="sans")
-    cta_txt = "🔗 Scopri di più"
+    cta_txt = "Scopri di più →"
     bb = draw.textbbox((0, 0), cta_txt, font=font_cta)
     draw.text(((W - (bb[2] - bb[0])) // 2, CTA_Y + (CTA_H - (bb[3] - bb[1])) // 2),
               cta_txt, font=font_cta, fill=(255, 255, 255, 255))
@@ -4577,7 +4577,7 @@ def crea_story_scheda_curva_9_16(media_info, palette=None, output_path=None):
 
     mq_txt = formatta_metri_quadri(media_info.get("mq", "120"))
     f_mq_val = get_font(22, bold=True, font_type="sans")
-    draw.text((card_x + 40, box_prz_y + 98), f"📐 Superficie: {mq_txt}", font=f_mq_val, fill=(56, 189, 248, 255))
+    draw.text((card_x + 40, box_prz_y + 98), f"Superficie: {mq_txt}", font=f_mq_val, fill=(56, 189, 248, 255))
 
     # 8. Testo narrativo da Colonna F
     testo_f = str(media_info.get("testoF", "")).strip()
@@ -4659,7 +4659,7 @@ def crea_flyer_scheda_curva_1_1(media_info, palette=None, output_path=None):
     draw.text((card_x + 35, box_prz_y + 16), prezzo_txt, font=f_prz, fill=(255, 255, 255, 255))
     mq_txt = formatta_metri_quadri(media_info.get("mq", "120"))
     f_mq = get_font(20, bold=True, font_type="sans")
-    draw.text((card_x + 35, box_prz_y + 68), f"📐 Superficie: {mq_txt}", font=f_mq, fill=(56, 189, 248, 255))
+    draw.text((card_x + 35, box_prz_y + 68), f"Superficie: {mq_txt}", font=f_mq, fill=(56, 189, 248, 255))
 
     # Testo narrativo Colonna F
     testo_f = str(media_info.get("testoF", "")).strip()
@@ -4742,7 +4742,7 @@ def crea_flyer_cornice_minimal_1_1(media_info, palette=None, output_path=None):
     draw.text((tag_x + 18, tag_y + 14), prezzo_txt, font=f_tag_prz, fill=(255, 255, 255, 255))
     mq_txt = formatta_metri_quadri(media_info.get("mq", "120"))
     f_tag_mq = get_font(18, bold=True, font_type="sans")
-    draw.text((tag_x + 20, tag_y + 58), f"📐 {mq_txt}", font=f_tag_mq, fill=(56, 189, 248, 255))
+    draw.text((tag_x + 20, tag_y + 58), f"{mq_txt}", font=f_tag_mq, fill=(56, 189, 248, 255))
 
     canvas.convert("RGB").save(output_path, quality=95)
     return output_path
@@ -4811,7 +4811,7 @@ def crea_story_cornice_minimal_9_16(media_info, palette=None, output_path=None):
 
     mq_txt = formatta_metri_quadri(media_info.get("mq", "120"))
     f_mq = get_font(22, bold=True, font_type="sans")
-    draw.text((card_x + 26, card_y + 72), f"📐 Superficie: {mq_txt}", font=f_mq, fill=(56, 189, 248, 255))
+    draw.text((card_x + 26, card_y + 72), f"Superficie: {mq_txt}", font=f_mq, fill=(56, 189, 248, 255))
 
     testo_f = str(media_info.get("testoF", "")).strip()
     if testo_f:
@@ -5480,7 +5480,7 @@ def crea_card_storia_live_screenshot_9_16(media_info, palette=None, output_path=
     elif "€" not in prezzo_txt and any(c.isdigit() for c in prezzo_txt):
         prezzo_txt = f"€ {prezzo_txt}"
     f_pr = get_font(32, bold=True, font_type="sans")
-    draw.text((80, cardY0 + 280), "💰", font=get_font(26, bold=True), fill=(74, 222, 128, 255), anchor="lm")
+    draw.text((80, cardY0 + 280), "€", font=get_font(26, bold=True), fill=(74, 222, 128, 255), anchor="lm")
     draw.text((120, cardY0 + 280), f"Prezzo: {prezzo_txt}", font=f_pr, fill=(74, 222, 128, 255), anchor="lm")
 
     # 5f. Descrizione dalla Colonna F
@@ -5514,7 +5514,7 @@ def crea_card_storia_live_screenshot_9_16(media_info, palette=None, output_path=
     draw.rounded_rectangle([cta_x, cta_y, cta_x + cta_w, cta_y + 75], radius=18, outline=(250, 204, 21, 255), width=2)
 
     f_cta_txt = get_font(26, bold=True, font_type="sans")
-    draw.text((W // 2, cta_y + 37), "👉 ENTRA IN DIRETTA PER FARE DOMANDE!", font=f_cta_txt, fill=(255, 255, 255, 255), anchor="mm")
+    draw.text((W // 2, cta_y + 37), "ENTRA IN DIRETTA PER FARE DOMANDE!", font=f_cta_txt, fill=(255, 255, 255, 255), anchor="mm")
 
     # 5h. Footer Personal Branding Dorato
     f_foot = get_font(34, bold=True, font_type="sans")
@@ -5701,7 +5701,7 @@ def crea_story_daily_lunedi_cb_curved_wave(media_info, palette=None, output_path
         txt_y += 32
 
     draw.line([(cx + 25, cy + card_h - 55), (cx + card_w - 25, cy + card_h - 55)], fill=(226, 232, 240), width=1)
-    draw.text((cx + 25, cy + card_h - 42), "📍 " + _extract_story_field_zona(media_info), font=get_font(18, bold=True, font_type="sans"), fill=(15, 23, 42))
+    draw.text((cx + 25, cy + card_h - 42), _extract_story_field_zona(media_info), font=get_font(18, bold=True, font_type="sans"), fill=(15, 23, 42))
     draw.text((cx + card_w - 250, cy + card_h - 42), "— Immobiliare Giancani", font=get_font(18, bold=True, font_type="sans"), fill=(212, 168, 83))
 
     canvas = canvas.convert("RGB")
@@ -5951,7 +5951,7 @@ def crea_story_daily_venerdi_arco_architettonico(media_info, palette=None, outpu
 
     mq_txt = _extract_story_field_mq(media_info)
     draw.line([(arch_margin + 35, card_y + 215), (W - arch_margin - 35, card_y + 215)], fill=(229, 231, 235), width=1)
-    draw.text((arch_margin + 35, card_y + 230), f"📍 {_extract_story_field_zona(media_info)} • {mq_txt}", font=get_font(18, bold=True, font_type="sans"), fill=(6, 78, 59))
+    draw.text((arch_margin + 35, card_y + 230), f"{_extract_story_field_zona(media_info)} • {mq_txt}", font=get_font(18, bold=True, font_type="sans"), fill=(6, 78, 59))
     draw.text((W - arch_margin - 260, card_y + 230), "— Immobiliare Giancani", font=get_font(18, bold=True, font_type="sans"), fill=(5, 150, 105))
 
     canvas = canvas.convert("RGB")
@@ -5997,7 +5997,7 @@ def crea_story_daily_sabato_gabetti_diagonal(media_info, palette=None, output_pa
 
     mq_txt = _extract_story_field_mq(media_info)
     draw.line([(60, H - 100), (W - 60, H - 100)], fill=(253, 230, 138, 120), width=1)
-    draw.text((60, H - 75), f"📐 {mq_txt} • 5 Vani", font=get_font(20, bold=True, font_type="sans"), fill=(253, 230, 138))
+    draw.text((60, H - 75), f"{mq_txt} • 5 Vani", font=get_font(20, bold=True, font_type="sans"), fill=(253, 230, 138))
     draw.text((W - 320, H - 75), "— Immobiliare Giancani", font=get_font(22, bold=True, font_type="sans"), fill="#FFFFFF")
 
     canvas = canvas.convert("RGB")
@@ -6052,7 +6052,7 @@ def crea_story_daily_domenica_minimal_terracotta(media_info, palette=None, outpu
 
     mq_txt = _extract_story_field_mq(media_info)
     draw.line([(95, H - 145), (W - 95, H - 145)], fill=(245, 158, 11, 140), width=1)
-    draw.text((95, H - 120), f"📍 {_extract_story_field_zona(media_info)} • {mq_txt}", font=get_font(20, bold=True, font_type="sans"), fill=(245, 158, 11))
+    draw.text((95, H - 120), f"{_extract_story_field_zona(media_info)} • {mq_txt}", font=get_font(20, bold=True, font_type="sans"), fill=(245, 158, 11))
     draw.text((W - 350, H - 120), "— Immobiliare Giancani", font=get_font(20, bold=True, font_type="sans"), fill=(255, 255, 255))
 
     canvas = canvas.convert("RGB")
@@ -6107,7 +6107,7 @@ def crea_story_daily_twilight_penthouse(media_info, palette=None, output_path=No
         c_y += 34
 
     draw.line([(75, H - 125), (W - 75, H - 125)], fill=(224, 122, 95, 120), width=1)
-    draw.text((75, H - 100), f"📍 {zona} • {mq}", font=get_font(20, bold=True, font_type="sans"), fill=(224, 122, 95))
+    draw.text((75, H - 100), f"{zona} • {mq}", font=get_font(20, bold=True, font_type="sans"), fill=(224, 122, 95))
     draw.text((W - 320, H - 100), "— Immobiliare Giancani", font=get_font(20, bold=True, font_type="sans"), fill="#FFFFFF")
 
     canvas = canvas.convert("RGB")
@@ -6218,7 +6218,7 @@ def crea_story_daily_mediterranean_coastal(media_info, palette=None, output_path
         c_y += 32
 
     draw.line([(85, H - 115), (W - 85, H - 115)], fill=(229, 231, 235), width=1)
-    draw.text((85, H - 95), f"📍 {zona} • {mq}", font=get_font(19, bold=True, font_type="sans"), fill=(8, 145, 178))
+    draw.text((85, H - 95), f"{zona} • {mq}", font=get_font(19, bold=True, font_type="sans"), fill=(8, 145, 178))
     draw.text((W - 340, H - 95), "— Immobiliare Giancani", font=get_font(20, bold=True, font_type="sans"), fill=(245, 158, 11))
 
     canvas = canvas.convert("RGB")
@@ -6325,7 +6325,7 @@ def crea_story_daily_diamond_prestige(media_info, palette=None, output_path=None
         c_y += 32
 
     draw.line([(80, H - 115), (W - 80, H - 115)], fill=(113, 113, 122), width=1)
-    draw.text((80, H - 95), f"📐 {mq}", font=get_font(20, bold=True, font_type="sans"), fill=(56, 189, 248))
+    draw.text((80, H - 95), f"{mq}", font=get_font(20, bold=True, font_type="sans"), fill=(56, 189, 248))
     draw.text((W - 320, H - 95), "— Immobiliare Giancani", font=get_font(20, bold=True, font_type="sans"), fill="#FFFFFF")
 
     canvas = canvas.convert("RGB")
@@ -6385,7 +6385,7 @@ def crea_story_daily_country_chic_sage(media_info, palette=None, output_path=Non
         c_y += 32
 
     draw.line([(95, H - 115), (W - 95, H - 115)], fill=(217, 249, 157), width=2)
-    draw.text((95, H - 95), f"🌿 {zona} • {mq}", font=get_font(20, bold=True, font_type="sans"), fill=(63, 98, 18))
+    draw.text((95, H - 95), f"{zona} • {mq}", font=get_font(20, bold=True, font_type="sans"), fill=(63, 98, 18))
     draw.text((W - 350, H - 95), "— Immobiliare Giancani", font=get_font(20, bold=True, font_type="sans"), fill=(185, 28, 28))
 
     canvas = canvas.convert("RGB")
@@ -6438,7 +6438,7 @@ def crea_story_daily_cinematic_hero(media_info, palette=None, output_path=None):
         cur_y += 34
 
     draw.line([(60, H - 110), (W - 60, H - 110)], fill=(212, 175, 55, 120), width=1)
-    draw.text((60, H - 85), f"📍 {zona} • {mq}", font=get_font(20, bold=True, font_type="sans"), fill=(212, 175, 55))
+    draw.text((60, H - 85), f"{zona} • {mq}", font=get_font(20, bold=True, font_type="sans"), fill=(212, 175, 55))
     draw.text((W - 320, H - 85), "— Immobiliare Giancani", font=get_font(22, bold=True, font_type="sans"), fill="#FFFFFF")
 
     canvas = canvas.convert("RGB")
@@ -6505,7 +6505,7 @@ def crea_story_investimento_navy_gold_9_16(media_info, palette=None, output_path
 
     # Pillola Posizione Oro
     draw.rounded_rectangle([(44, 322), (700, 382)], radius=30, fill=gold)
-    draw.text((70, 352), f"📍 {zona.upper()[:34]}", font=get_font(23, bold=True, font_type="sans"), fill=(11, 29, 54), anchor="lm")
+    draw.text((70, 352), f"{zona.upper()[:34]}", font=get_font(23, bold=True, font_type="sans"), fill=(11, 29, 54), anchor="lm")
 
     # Icone Specifiche & Testo Colonna F
     draw.ellipse([(48, 408), (118, 478)], outline=(255, 255, 255), width=3)
@@ -6521,7 +6521,7 @@ def crea_story_investimento_navy_gold_9_16(media_info, palette=None, output_path
 
     # Fascia Oro Evidenziata
     draw.rectangle([(0, top_h), (W, top_h + 76)], fill=gold)
-    draw.text((W // 2, top_h + 38), "🔒 VALUTAZIONE CERTIFICATA • VISITA CONSIGLIATA", font=get_font(24, bold=True, font_type="sans"), fill=(11, 29, 54), anchor="mm")
+    draw.text((W // 2, top_h + 38), "VALUTAZIONE CERTIFICATA • VISITA CONSIGLIATA", font=get_font(24, bold=True, font_type="sans"), fill=(11, 29, 54), anchor="mm")
 
     # Striscia Multi-Foto Centrale (3 riquadri)
     strip_y = top_h + 76
@@ -6617,7 +6617,7 @@ def crea_story_esigenze_emerald_clean_9_16(media_info, palette=None, output_path
     for ln in lines[:4]:
         draw.text((132, cy), ln, font=get_font(23, bold=False, font_type="sans"), fill=(30, 41, 59))
         cy += 34
-    draw.text((132, 688), f"📍 {zona} • 📐 {mq} • 💰 {prezzo}", font=get_font(22, bold=True, font_type="sans"), fill=emerald)
+    draw.text((132, 688), f"{zona} • {mq} • {prezzo}", font=get_font(22, bold=True, font_type="sans"), fill=emerald)
 
     # 3 Pillole Orizzontali Smeraldo
     pills = ["ACQUISTO", "VENDITA", "CONSULENZA"]
