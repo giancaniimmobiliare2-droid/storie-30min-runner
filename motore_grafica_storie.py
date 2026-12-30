@@ -6933,6 +6933,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "nuova_costruzione_pillole", "vendesi_pillole", "costruzione_pillole",
         "in_vendita_banner_tab", "banner_in_vendita", "tab_in_vendita", "contattaci_banner",
         "sicilia_collage_curva", "collage_curva", "balestrate_collage", "collage_6foto_sicilia",
+        "nuova_acquisizione_scheda", "acquisizione_scheda", "morana_scheda", "scheda_nuova_acquisizione",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6963,6 +6964,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_in_vendita_banner_tab_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("sicilia_collage_curva", "collage_curva", "balestrate_collage", "collage_6foto_sicilia"):
             return crea_story_sicilia_collage_curva_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("nuova_acquisizione_scheda", "acquisizione_scheda", "morana_scheda", "scheda_nuova_acquisizione"):
+            return crea_story_nuova_acquisizione_scheda_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -7940,6 +7943,132 @@ def crea_story_sicilia_collage_curva_9_16(media_info, palette=None, output_path=
               font=get_font(28, bold=True), fill=t["white"], anchor="mm")
     draw.text((W // 2, foot_y + 114), "Corso Vittorio Veneto 151, Favara (AG)  •  320 166 7156  •  Antonio Giancani",
               font=get_font(24, bold=False), fill=t["accent"], anchor="mm")
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_nuova_acquisizione_scheda_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Scheda Nuova Acquisizione' personalizzata Immobiliare Giancani con colori del giorno settimanale."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    m = media_info or {}
+
+    canvas = Image.new("RGB", (W, H), t["white"])
+    draw = ImageDraw.Draw(canvas)
+
+    # 1. Header bianco con logo a sinistra e badge inclinato NUOVA ACQUISIZIONE a destra
+    header_h = 245
+    logo = get_logo_trasparente_ufficiale(max_w=340, max_h=125)
+    if logo:
+        canvas.paste(logo, (38, 42 + (125 - logo.height) // 2), logo)
+    draw.line([(405, 36), (405, 195)], fill=t["soft"], width=3)
+
+    # Strisce oblique decorative + banner NUOVA ACQUISIZIONE
+    draw.polygon([(428, 108), (456, 36), (476, 36), (448, 108)], fill=t["main"])
+    draw.polygon([(462, 108), (490, 36), (510, 36), (482, 108)], fill=t["main"])
+    draw.polygon([(498, 108), (526, 36), (W - 30, 36), (W - 58, 108)], fill=t["dark"])
+    draw.text((755, 72), "NUOVA ACQUISIZIONE", font=get_font(36, bold=True), fill=t["white"], anchor="mm")
+
+    # Località e indirizzo
+    zona = str(m.get("zona") or "FAVARA (AG)").upper().strip()[:26]
+    ind = str(m.get("indirizzo") or "Corso Vittorio Veneto 151").strip()[:36]
+    draw_pin_icon(draw, 456, 156, 36, t["dark"])
+    draw.text((490, 146), zona, font=get_font(36, bold=True), fill=t["text_dark"], anchor="lm")
+    draw.text((490, 186), ind, font=get_font(26, bold=False), fill=t["main"], anchor="lm")
+
+    # Curva decorativa colore del giorno sopra la foto hero
+    hero_y = 228
+    draw.arc([-160, hero_y - 34, W + 160, hero_y + 130], start=180, end=360, fill=t["main"], width=12)
+
+    # 2. Grande foto hero
+    hero_h = 620
+    photo = get_clean_property_photo(m, target_size=(W, hero_h))
+    if photo:
+        canvas.paste(photo, (0, hero_y + 12))
+    else:
+        draw.rectangle([0, hero_y + 12, W, hero_y + 12 + hero_h], fill=t["soft"])
+
+    # 3. Sezione centrale: 2 foto sovrapposte a sinistra + scheda caratteristiche con icone vettoriali a destra
+    mid_top = hero_y + 12 + hero_h + 18
+    mid_h = 740
+    left_w = 505
+    if photo:
+        pw, ph = photo.size
+        p_top = photo.crop((int(pw * 0.05), int(ph * 0.05), int(pw * 0.90), int(ph * 0.85))).resize((left_w, (mid_h - 14) // 2), Image.Resampling.LANCZOS)
+        p_bot = photo.crop((int(pw * 0.14), int(ph * 0.18), int(pw * 0.96), int(ph * 0.96))).resize((left_w, (mid_h - 14) // 2), Image.Resampling.LANCZOS)
+        canvas.paste(p_top, (0, mid_top))
+        canvas.paste(p_bot, (0, mid_top + (mid_h - 14) // 2 + 14))
+    else:
+        draw.rectangle([0, mid_top, left_w, mid_top + mid_h], fill=t["soft"])
+
+    # Divisore verticale
+    div_x = left_w + 22
+    draw.line([(div_x, mid_top + 12), (div_x, mid_top + mid_h - 12)], fill=t["soft"], width=3)
+
+    # Elenco caratteristiche dinamiche con icone vettoriali (zero emoji)
+    mq = formatta_metri_quadri(m.get("mq") or "") or "Spazi ampi e luminosi"
+    tipologia = str(m.get("tipologia") or "Soluzione indipendente").strip()[:28]
+    camere = f"{m.get('camere')} camere da letto" if m.get("camere") else "Ambienti ben distribuiti"
+    bagni = f"{m.get('bagni')} bagni" if m.get("bagni") else "Servizi completi"
+    stato = str(m.get("condizioni") or "Pronto da visitare").strip()[:28]
+    rows = [
+        ("house", tipologia, "Immobiliare Giancani"),
+        ("ruler", mq, "superficie commerciale"),
+        ("bed", camere, "zona notte luminosa"),
+        ("bath", bagni, "comodi e funzionali"),
+        ("check", stato, "fissa un appuntamento"),
+        ("pin", zona, ind[:30]),
+    ]
+    ry = mid_top + 38
+    row_step = 114
+    for ico, t1, t2 in rows:
+        icx = div_x + 48
+        icy = ry + 34
+        if ico == "house":
+            draw_house_icon(draw, icx, icy, 48, t["main"], width=4)
+        elif ico == "ruler":
+            draw_vector_ruler_sqm(draw, icx, icy, 48, t["main"], width=4)
+        elif ico == "bed":
+            draw_bed_icon(draw, icx, icy, 48, t["main"], width=4)
+        elif ico == "bath":
+            draw_bathtub_icon(draw, icx, icy, 48, t["main"], width=4)
+        elif ico == "pin":
+            draw_pin_icon(draw, icx, icy, 40, t["main"])
+        else:
+            draw_vector_check(draw, icx, icy, 42, t["main"], width=5)
+
+        draw.text((div_x + 92, ry + 18), t1[:26], font=get_font(27, bold=True), fill=t["text_dark"], anchor="lm")
+        draw.text((div_x + 92, ry + 54), t2[:30], font=get_font(21, bold=False), fill=(71, 85, 105), anchor="lm")
+        ry += row_step
+
+    # 4. Striscia prezzo + riferimento + classe energetica
+    strip_y = mid_top + mid_h + 18
+    strip_h = 132
+    prezzo = str(m.get("prezzo") or "Su richiesta").strip()
+    draw.polygon([(0, strip_y + 10), (410, strip_y + 10), (372, strip_y + strip_h - 10), (0, strip_y + strip_h - 10)], fill=t["dark"])
+    draw_fitted_text(draw, prezzo, (20, strip_y + 22, 360, strip_y + strip_h - 22),
+                     max_font_size=56, min_font_size=30, font_type="sans", bold=True, color=t["white"], align="center")
+
+    rif = str(m.get("codice") or m.get("id") or "IG").strip()[:10]
+    draw.polygon([(430, strip_y + 26), (665, strip_y + 26), (642, strip_y + strip_h - 26), (408, strip_y + strip_h - 26)],
+                 fill=t["white"], outline=t["dark"], width=4)
+    draw.text((536, strip_y + strip_h // 2), f"Rif. {rif}", font=get_font(30, bold=True), fill=t["text_dark"], anchor="mm")
+
+    classe = str(m.get("classe_energetica") or "In fase").strip()[:12]
+    draw.rounded_rectangle([688, strip_y + 18, W - 24, strip_y + strip_h - 18], radius=16, fill=t["bg_light"], outline=t["soft"], width=2)
+    draw.text((714, strip_y + 48), f"Classe Energetica {classe}", font=get_font(22, bold=True), fill=t["dark"], anchor="lm")
+    draw.text((714, strip_y + 84), "Immobiliare Giancani", font=get_font(20, bold=False), fill=(71, 85, 105), anchor="lm")
+
+    # 5. Footer pieno nel colore del giorno
+    foot_y = H - 110
+    draw.rectangle([0, foot_y, W, H], fill=t["dark"])
+    draw.rectangle([0, foot_y, W, foot_y + 6], fill=t["accent"])
+    draw.text((W // 2, foot_y + 56),
+              "Corso Vittorio Veneto 151, Favara (AG)   •   320 166 7156   •   Antonio Giancani",
+              font=get_font(24, bold=True), fill=t["white"], anchor="mm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
