@@ -13,3 +13,6 @@ Tutte le tracce `.mp3` presenti in questa cartella sono **composizioni ed esecuz
 4. `cinematic_emozione.mp3` — *Orizzonte Panorama - Cinematic* (76 BPM)
 5. `ambient_calma.mp3` — *Costa Serena - Chill Ambient* (72 BPM)
 6. `electronic_modern.mp3` — *Design Contemporaneo - Lounge House* (108 BPM)
+7. `sole_di_sicilia.mp3` — *Sole di Sicilia - Allegra Pop Strumentale* (122 BPM)
+8. `casa_felice.mp3` — *Casa Felice - Sunny Folk & Archi* (118 BPM)
+9. `nuova_vita.mp3` — *Nuova Vita - Upbeat Piano & Marimba* (126 BPM)
