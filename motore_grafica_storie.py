@@ -6931,6 +6931,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "sidebar_vetro_dettagli", "vetro_dettagli", "sidebar_dettagli",
         "footer_brand_panorama", "brand_panorama", "footer_brand",
         "nuova_costruzione_pillole", "vendesi_pillole", "costruzione_pillole",
+        "in_vendita_banner_tab", "banner_in_vendita", "tab_in_vendita", "contattaci_banner",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6957,6 +6958,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_sidebar_vetro_dettagli_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("footer_brand_panorama", "brand_panorama", "footer_brand"):
             return crea_story_footer_brand_panorama_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("in_vendita_banner_tab", "banner_in_vendita", "tab_in_vendita", "contattaci_banner"):
+            return crea_story_in_vendita_banner_tab_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -7714,6 +7717,88 @@ def crea_story_nuova_costruzione_pillole_9_16(media_info, palette=None, output_p
     draw.rounded_rectangle([42, cta_y, W - 42, cta_y + 230], radius=34, fill=t["btn"])
     draw.text((W // 2, cta_y + 62), "INFO E DISPONIBILITÀ", font=get_font(32, bold=True), fill=t["white"], anchor="mm")
     draw.text((W // 2, cta_y + 148), "320 166 7156", font=get_font(84, bold=True), fill=t["white"], anchor="mm")
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_in_vendita_banner_tab_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'IN VENDITA Banner Tab' con logo, dati Immobiliare Giancani e colori del giorno settimanale."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    m = media_info or {}
+
+    # Sfondo fotografico full-bleed
+    photo = get_clean_property_photo(m, target_size=(W, H))
+    canvas = photo.convert("RGB") if photo else Image.new("RGB", (W, H), t["dark"])
+    draw = ImageDraw.Draw(canvas)
+
+    # Linguetta bianca superiore centrata con logo ufficiale e zona
+    tab_w, tab_h = 460, 265
+    tab_x1 = (W - tab_w) // 2
+    draw.rounded_rectangle([tab_x1, -36, tab_x1 + tab_w, tab_h], radius=38, fill=t["white"])
+    logo = get_logo_trasparente_ufficiale(max_w=360, max_h=140)
+    if logo:
+        canvas.paste(logo, ((W - logo.width) // 2, 28 + (155 - logo.height) // 2), logo)
+    zona_raw = str(m.get("zona") or "FAVARA (AG)").strip()
+    zona = zona_raw.upper()[:22]
+    draw.text((W // 2, 224), zona, font=get_font(30, bold=True), fill=t["dark"], anchor="mm")
+
+    # Grande banner centrale arrotondato con bordo bianco e colore del giorno
+    bx1, by1, bx2, by2 = 64, 435, W - 64, 715
+    draw.rounded_rectangle([bx1, by1 + 10, bx2, by2 + 10], radius=44, fill=(10, 15, 20))
+    draw.rounded_rectangle([bx1, by1, bx2, by2], radius=44, fill=t["dark"], outline=t["white"], width=7)
+
+    prezzo = str(m.get("prezzo") or "").strip()
+    headline = f"IN VENDITA • {prezzo}" if prezzo else "IN VENDITA"
+    draw_fitted_text(draw, headline, (bx1 + 36, by1 + 36, bx2 - 36, by1 + 150),
+                     max_font_size=74, min_font_size=36, font_type="sans", bold=True, color=t["white"], align="center")
+
+    tipologia = str(m.get("tipologia") or "IMMOBILE").upper().strip()
+    subline = f"{tipologia} A {zona}" if zona else tipologia
+    draw_fitted_text(draw, subline, (bx1 + 36, by1 + 162, bx2 - 36, by2 - 32),
+                     max_font_size=46, min_font_size=26, font_type="sans", bold=True, color=t["soft"], align="center")
+
+    # Pillola bianca inferiore con 3 caratteristiche chiave separate da pallino
+    feats = []
+    mq = formatta_metri_quadri(m.get("mq") or "")
+    if mq:
+        feats.append(mq.upper())
+    if m.get("camere"):
+        feats.append(f"{m.get('camere')} CAMERE")
+    if m.get("bagni"):
+        feats.append(f"{m.get('bagni')} BAGNI")
+    if len(feats) < 3 and m.get("condizioni"):
+        feats.append(str(m.get("condizioni")).upper()[:18])
+    if len(feats) < 3:
+        feats.append("OTTIMA POSIZIONE")
+    if len(feats) < 3:
+        feats.append("VISTA LUMINOSA")
+    feat_str = "  •  ".join(feats[:3])
+
+    px1, py1, px2, py2 = 96, 756, W - 96, 840
+    draw.rounded_rectangle([px1, py1, px2, py2], radius=42, fill=t["white"], outline=t["soft"], width=2)
+    draw_fitted_text(draw, feat_str, (px1 + 28, py1 + 12, px2 - 28, py2 - 12),
+                     max_font_size=27, min_font_size=18, font_type="sans", bold=True, color=t["dark"], align="center")
+
+    # Barra inferiore piena nel colore del giorno con dati Immobiliare Giancani e pulsante CONTATTACI
+    bar_h = 200
+    bar_y1 = H - bar_h
+    draw.rectangle([0, bar_y1, W, H], fill=t["dark"])
+    draw.rectangle([0, bar_y1, W, bar_y1 + 6], fill=t["accent"])
+
+    draw.text((48, bar_y1 + 70), "Immobiliare Giancani  |  Corso Vittorio Veneto 151, Favara (AG)",
+              font=get_font(23, bold=True), fill=t["white"], anchor="lm")
+    draw.text((48, bar_y1 + 126), "Tel. 320 166 7156  •  Antonio Giancani",
+              font=get_font(29, bold=True), fill=t["soft"], anchor="lm")
+
+    # Pulsante bianco CONTATTACI a destra
+    cx1, cy1, cx2, cy2 = W - 295, bar_y1 + 56, W - 38, bar_y1 + 144
+    draw.rounded_rectangle([cx1, cy1, cx2, cy2], radius=44, fill=t["white"])
+    draw.text(((cx1 + cx2) // 2, (cy1 + cy2) // 2), "CONTATTACI",
+              font=get_font(30, bold=True), fill=t["dark"], anchor="mm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
