@@ -6932,6 +6932,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "footer_brand_panorama", "brand_panorama", "footer_brand",
         "nuova_costruzione_pillole", "vendesi_pillole", "costruzione_pillole",
         "in_vendita_banner_tab", "banner_in_vendita", "tab_in_vendita", "contattaci_banner",
+        "sicilia_collage_curva", "collage_curva", "balestrate_collage", "collage_6foto_sicilia",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6960,6 +6961,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_footer_brand_panorama_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("in_vendita_banner_tab", "banner_in_vendita", "tab_in_vendita", "contattaci_banner"):
             return crea_story_in_vendita_banner_tab_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("sicilia_collage_curva", "collage_curva", "balestrate_collage", "collage_6foto_sicilia"):
+            return crea_story_sicilia_collage_curva_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -7799,6 +7802,144 @@ def crea_story_in_vendita_banner_tab_9_16(media_info, palette=None, output_path=
     draw.rounded_rectangle([cx1, cy1, cx2, cy2], radius=44, fill=t["white"])
     draw.text(((cx1 + cx2) // 2, (cy1 + cy2) // 2), "CONTATTACI",
               font=get_font(30, bold=True), fill=t["dark"], anchor="mm")
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_sicilia_collage_curva_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Collage Curva Sicilia' personalizzata Immobiliare Giancani con colori del giorno settimanale."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    m = media_info or {}
+
+    canvas = Image.new("RGB", (W, H), t["white"])
+    draw = ImageDraw.Draw(canvas)
+
+    # 1. Fascia superiore: foto hero a sinistra + pannello curvo colorato a destra
+    top_h = 900
+    photo = get_clean_property_photo(m, target_size=(W, top_h))
+    if photo:
+        canvas.paste(photo, (0, 0))
+    else:
+        draw.rectangle([0, 0, W, top_h], fill=t["main"])
+
+    # Pannello curvo destro nel colore del giorno (bordo bianco sinistro netto)
+    panel_pts = []
+    panel_pts.append((W, 0))
+    panel_pts.append((600, 0))
+    for step in range(41):
+        frac = step / 40.0
+        y = int(frac * top_h)
+        # Curva morbida verso sinistra a metà altezza
+        curve = int(52 * math.sin(frac * math.pi))
+        x = int(588 - curve + frac * 18)
+        panel_pts.append((x, y))
+    panel_pts.append((W, top_h))
+
+    # Ombra/bordo bianco sul lato sinistro della curva
+    border_pts = [(x - 10, y) for (x, y) in panel_pts[1:-1]]
+    draw.polygon([panel_pts[0]] + border_pts + [panel_pts[-1]], fill=t["white"])
+    draw.polygon(panel_pts, fill=t["dark"])
+
+    # Contenuti pannello destro
+    pcx = 828
+    zona = str(m.get("zona") or "Favara (AG)").strip()[:20]
+    draw_pin_icon(draw, 635, 92, 42, t["accent"])
+    draw.text((pcx + 14, 72), zona, font=get_font(34, bold=True), fill=t["white"], anchor="mm")
+    draw.text((pcx + 14, 114), "Sicilia", font=get_font(32, bold=True, font_type="script"), fill=t["accent"], anchor="mm")
+    draw.line([(615, 148), (W - 36, 148)], fill=t["accent"], width=4)
+
+    # Tipologia / Titolo in vendita
+    tipologia = str(m.get("tipologia") or "PALAZZINA INDIPENDENTE").upper().strip()[:28]
+    draw_fitted_text(draw, tipologia, (595, 178, W - 30, 340),
+                     max_font_size=50, min_font_size=30, font_type="sans", bold=True, color=t["white"], align="center")
+    draw.text((pcx, 382), "IN VENDITA", font=get_font(48, bold=True), fill=t["white"], anchor="mm")
+
+    # Pillola prezzo nel colore accento del giorno
+    prezzo = str(m.get("prezzo") or "Info in agenzia").strip()
+    draw.rounded_rectangle([585, 438, W - 30, 548], radius=55, fill=t["accent"], outline=t["white"], width=5)
+    draw_fitted_text(draw, prezzo, (600, 448, W - 45, 538),
+                     max_font_size=58, min_font_size=30, font_type="sans", bold=True, color=t["dark"], align="center")
+
+    # Badge Immobiliare Giancani (sostituisce NO AGENZIA)
+    draw.rounded_rectangle([578, 590, W - 26, 720], radius=34, fill=t["btn"], outline=t["white"], width=4)
+    draw.text((pcx, 632), "IMMOBILIARE GIANCANI", font=get_font(28, bold=True), fill=t["white"], anchor="mm")
+    draw.text((pcx, 678), "Tel. 320 166 7156", font=get_font(34, bold=True), fill=t["white"], anchor="mm")
+
+    # Logo ufficiale in pillola bianca in basso nel pannello
+    logo = get_logo_trasparente_ufficiale(max_w=320, max_h=88)
+    if logo:
+        draw.rounded_rectangle([640, 758, W - 52, 864], radius=22, fill=t["white"])
+        canvas.paste(logo, (640 + ((W - 52 - 640) - logo.width) // 2, 758 + (106 - logo.height) // 2), logo)
+
+    # 2. Sezione centrale: collage 2x3 con 6 riquadri puliti
+    grid_top = top_h + 14
+    grid_h = 650
+    cols, rows = 3, 2
+    gap = 12
+    cell_w = (W - (cols - 1) * gap) // cols
+    cell_h = (grid_h - (rows - 1) * gap) // rows
+
+    crops = [
+        (0.0, 0.0, 0.72, 0.75),
+        (0.14, 0.10, 0.86, 0.88),
+        (0.28, 0.0, 1.0, 0.78),
+        (0.0, 0.25, 0.72, 1.0),
+        (0.18, 0.18, 0.82, 0.90),
+        (0.28, 0.22, 1.0, 1.0),
+    ]
+    for idx in range(6):
+        r, c = idx // cols, idx % cols
+        gx = c * (cell_w + gap)
+        gy = grid_top + r * (cell_h + gap)
+        if photo:
+            pw, ph = photo.size
+            x1f, y1f, x2f, y2f = crops[idx]
+            tile = photo.crop((int(pw * x1f), int(ph * y1f), int(pw * x2f), int(ph * y2f))).resize((cell_w, cell_h), Image.Resampling.LANCZOS)
+            canvas.paste(tile, (gx, gy))
+        else:
+            draw.rectangle([gx, gy, gx + cell_w, gy + cell_h], fill=t["soft"])
+
+    # 3. Fascia bianca icone caratteristiche (vettoriali, zero emoji tofu)
+    feat_y = grid_top + grid_h + 14
+    feat_h = 175
+    draw.rectangle([0, feat_y, W, feat_y + feat_h], fill=t["bg_light"])
+    mq = formatta_metri_quadri(m.get("mq") or "") or "Spazi ampi"
+    cam = f"{m.get('camere')} camere" if m.get("camere") else "Luminoso"
+    bag = f"{m.get('bagni')} bagni" if m.get("bagni") else "Ottimo stato"
+    feats = [
+        ("house", mq),
+        ("bed", cam),
+        ("bath", bag),
+        ("check", "Visita su\nappuntamento"),
+    ]
+    fw = W // 4
+    for i, (ico, lbl) in enumerate(feats):
+        cx = fw * i + fw // 2
+        if i > 0:
+            draw.line([(fw * i, feat_y + 28), (fw * i, feat_y + feat_h - 28)], fill=t["main"], width=2)
+        iy = feat_y + 54
+        if ico == "house":
+            draw_house_icon(draw, cx, iy, 54, t["dark"], width=4)
+        elif ico == "bed":
+            draw_bed_icon(draw, cx, iy, 54, t["dark"], width=4)
+        elif ico == "bath":
+            draw_bathtub_icon(draw, cx, iy, 54, t["dark"], width=4)
+        else:
+            draw_vector_check(draw, cx, iy, 46, t["main"], width=6)
+        draw.multiline_text((cx, feat_y + 126), lbl, font=get_font(23, bold=True), fill=t["dark"], anchor="mm", align="center", spacing=4)
+
+    # 4. Footer pieno nel colore del giorno
+    foot_y = feat_y + feat_h
+    draw.rectangle([0, foot_y, W, H], fill=t["dark"])
+    draw.rectangle([0, foot_y, W, foot_y + 8], fill=t["accent"])
+    draw.text((W // 2, foot_y + 62), "Ideale come residenza principale, casa vacanze o investimento.",
+              font=get_font(28, bold=True), fill=t["white"], anchor="mm")
+    draw.text((W // 2, foot_y + 114), "Corso Vittorio Veneto 151, Favara (AG)  •  320 166 7156  •  Antonio Giancani",
+              font=get_font(24, bold=False), fill=t["accent"], anchor="mm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
