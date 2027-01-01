@@ -6934,6 +6934,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "in_vendita_banner_tab", "banner_in_vendita", "tab_in_vendita", "contattaci_banner",
         "sicilia_collage_curva", "collage_curva", "balestrate_collage", "collage_6foto_sicilia",
         "nuova_acquisizione_scheda", "acquisizione_scheda", "morana_scheda", "scheda_nuova_acquisizione",
+        "pellicola_6foto_stagger", "filmstrip_6foto", "doppia_colonna_6foto", "collage_6foto_stagger",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6966,6 +6967,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_sicilia_collage_curva_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("nuova_acquisizione_scheda", "acquisizione_scheda", "morana_scheda", "scheda_nuova_acquisizione"):
             return crea_story_nuova_acquisizione_scheda_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("pellicola_6foto_stagger", "filmstrip_6foto", "doppia_colonna_6foto", "collage_6foto_stagger"):
+            return crea_story_pellicola_6foto_stagger_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -8067,6 +8070,106 @@ def crea_story_nuova_acquisizione_scheda_9_16(media_info, palette=None, output_p
     draw.rectangle([0, foot_y, W, H], fill=t["dark"])
     draw.rectangle([0, foot_y, W, foot_y + 6], fill=t["accent"])
     draw.text((W // 2, foot_y + 56),
+              "Corso Vittorio Veneto 151, Favara (AG)   •   320 166 7156   •   Antonio Giancani",
+              font=get_font(24, bold=True), fill=t["white"], anchor="mm")
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_pellicola_6foto_stagger_9_16(media_info, palette=None, output_path=None):
+    """Grafica 9:16 'Pellicola 6 Foto SFalsate' con logo, prezzo, descrizione e palette settimanale Immobiliare Giancani."""
+    W, H = 1080, 1920
+    t = _get_tema_giorno_settimana(palette)
+    m = media_info or {}
+
+    canvas = Image.new("RGB", (W, H), t["bg_light"])
+    draw = ImageDraw.Draw(canvas)
+
+    # 1. Header compatto con logo ufficiale a sinistra e badge prezzo in evidenza a destra
+    head_h = 156
+    draw.rectangle([0, 0, W, head_h], fill=t["dark"])
+    draw.rectangle([0, head_h, W, head_h + 6], fill=t["accent"])
+
+    logo = get_logo_trasparente_ufficiale(max_w=340, max_h=102)
+    if logo:
+        draw.rounded_rectangle([34, 24, 34 + logo.width + 38, head_h - 24], radius=20, fill=t["white"])
+        canvas.paste(logo, (53, 24 + ((head_h - 48) - logo.height) // 2), logo)
+
+    prezzo = str(m.get("prezzo") or "Info in agenzia").strip()
+    px1, py1, px2, py2 = W - 385, 30, W - 34, head_h - 30
+    draw.rounded_rectangle([px1, py1, px2, py2], radius=46, fill=t["accent"], outline=t["white"], width=4)
+    draw_fitted_text(draw, prezzo, (px1 + 18, py1 + 10, px2 - 18, py2 - 10),
+                     max_font_size=50, min_font_size=26, font_type="sans", bold=True, color=t["dark"], align="center")
+
+    # 2. Due colonne sfalsate (3 foto a sinistra + 3 foto a destra) in stile pellicola scura
+    base_photo = get_clean_property_photo(m, target_size=(960, 720))
+    col_w = 472
+    frame_pad = 14
+    tile_w = col_w - 2 * frame_pad
+    tile_h = 408
+    tile_gap = 14
+    strip_h = 2 * frame_pad + 3 * tile_h + 2 * tile_gap
+
+    lx, ly = 44, 184
+    rx, ry = 564, 232  # colonna destra sfalsata verso il basso come nella grafica originale
+
+    draw.rounded_rectangle([lx, ly, lx + col_w, ly + strip_h], radius=18, fill=t["dark"])
+    draw.rounded_rectangle([rx, ry, rx + col_w, ry + strip_h], radius=18, fill=t["dark"])
+
+    # Riquadri foto (usa ritagli diversi se presente una sola foto)
+    crops = [
+        (0.0, 0.0, 0.72, 0.75),
+        (0.14, 0.08, 0.86, 0.88),
+        (0.28, 0.0, 1.0, 0.78),
+        (0.0, 0.22, 0.72, 1.0),
+        (0.18, 0.16, 0.82, 0.90),
+        (0.28, 0.20, 1.0, 1.0),
+    ]
+    for i in range(6):
+        is_right = i >= 3
+        row = i % 3
+        tx = (rx if is_right else lx) + frame_pad
+        ty = (ry if is_right else ly) + frame_pad + row * (tile_h + tile_gap)
+        if base_photo:
+            pw, ph = base_photo.size
+            x1f, y1f, x2f, y2f = crops[i]
+            tile = base_photo.crop((int(pw * x1f), int(ph * y1f), int(pw * x2f), int(ph * y2f))).resize((tile_w, tile_h), Image.Resampling.LANCZOS)
+            canvas.paste(tile, (tx, ty))
+        else:
+            draw.rectangle([tx, ty, tx + tile_w, ty + tile_h], fill=t["soft"])
+
+    # 3. Box inferiore con zona, titolo, descrizione e contatti Immobiliare Giancani
+    box_y = 1562
+    draw.rectangle([0, box_y, W, H], fill=t["dark"])
+    draw.rectangle([0, box_y, W, box_y + 8], fill=t["accent"])
+
+    zona = str(m.get("zona") or "FAVARA (AG)").upper().strip()[:24]
+    tipologia = str(m.get("tipologia") or "IMMOBILE IN VENDITA").upper().strip()[:24]
+    mq = formatta_metri_quadri(m.get("mq") or "")
+    meta_parts = [zona, tipologia]
+    if mq:
+        meta_parts.append(mq)
+    draw.text((48, box_y + 44), "  •  ".join(meta_parts)[:56], font=get_font(25, bold=True), fill=t["accent"], anchor="lm")
+
+    titolo = str(m.get("titolo") or "Soluzione luminosa pronta da vivere").strip()
+    draw_fitted_text(draw, titolo, (48, box_y + 74, W - 48, box_y + 132),
+                     max_font_size=42, min_font_size=24, font_type="sans", bold=True, color=t["white"], align="left")
+
+    desc_raw = str(m.get("descrizione") or m.get("testo_f") or m.get("note") or "").replace("\n", " ").strip()
+    if not desc_raw:
+        desc_raw = f"{tipologia.title()} situato a {zona.title()}, spazi luminosi e ben distribuiti. Contattaci per fissare una visita."
+    if len(desc_raw) > 155:
+        cut = desc_raw[:155]
+        desc_raw = (cut[:cut.rfind(" ")] if " " in cut else cut).strip() + "..."
+    draw_fitted_text(draw, desc_raw, (48, box_y + 142, W - 48, box_y + 242),
+                     max_font_size=27, min_font_size=18, font_type="sans", bold=False, color=t["soft"], align="left")
+
+    # Riga contatti finale
+    draw.line([(48, H - 76), (W - 48, H - 76)], fill=t["main"], width=2)
+    draw.text((W // 2, H - 40),
               "Corso Vittorio Veneto 151, Favara (AG)   •   320 166 7156   •   Antonio Giancani",
               font=get_font(24, bold=True), fill=t["white"], anchor="mm")
 
