@@ -6938,6 +6938,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "fascia_bassa_ambiente", "ambiente_fascia_bassa", "cimino_fascia", "room_banner_bottom", "didascalia_ambiente",
         "banda_laterale_prezzo", "barra_laterale_prezzo", "malfatti_vendita", "in_vendita_laterale",
         "scheda_agenzia_colonna", "scheda_colonna_scura", "agenzia_editoriale", "scheda_giancani_colonna", "split_colonna_scheda",
+        "vendesi_onda_diagonale", "midi_vendesi_onda", "onda_diagonale", "vendesi_stabile_onda", "banner_obliquo_onda",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6978,6 +6979,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_banda_laterale_prezzo_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("scheda_agenzia_colonna", "scheda_colonna_scura", "agenzia_editoriale", "scheda_giancani_colonna", "split_colonna_scheda"):
             return crea_story_scheda_agenzia_colonna_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("vendesi_onda_diagonale", "midi_vendesi_onda", "onda_diagonale", "vendesi_stabile_onda", "banner_obliquo_onda"):
+            return crea_story_vendesi_onda_diagonale_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -8692,6 +8695,189 @@ def crea_story_scheda_agenzia_colonna_9_16(media_info, palette=None, output_path
     draw.text((rx_left, div2_y + 72), "IMMOBILIARE GIANCANI", font=get_font(34, bold=True), fill=t["dark"], anchor="lm")
     draw.text((rx_left, div2_y + 120), "Corso Vittorio Veneto 151, Favara (AG)", font=get_font(25, bold=False), fill=t["dark"], anchor="lm")
     draw.text((rx_left, div2_y + 168), "Antonio Giancani  •  320 166 7156", font=get_font(29, bold=True), fill=t["main"], anchor="lm")
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_vendesi_onda_diagonale_9_16(media_info, palette=None, output_path=None):
+    """
+    Template 9:16 'Vendesi Onda Diagonale' ispirato alla grafica con foto a destra,
+    fascia obliqua scura a sinistra (VENDESI + tipologia in accent + sottotitolo + pin zona),
+    3 icone vettoriali con caratteristiche chiave (metri quadri per esteso, locali/livelli, prezzo),
+    logo ufficiale Immobiliare Giancani in alto a sinistra e onda finale con slogan e contatti.
+    Colori dinamici dal giorno settimanale (_get_tema_giorno_settimana).
+    """
+    W, H = 1080, 1920
+    m = media_info or {}
+    t = _get_tema_giorno_settimana(palette)
+
+    canvas = Image.new("RGB", (W, H), t["bg_light"])
+    base_photo = get_clean_property_photo(m, target_size=(W, H))
+    if base_photo:
+        canvas.paste(base_photo, (0, 0))
+
+    # Sfumatura chiara diagonale sul lato sinistro per massima leggibilita di logo e icone
+    fade_w = 590
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    odraw = ImageDraw.Draw(overlay)
+    for x in range(fade_w):
+        ratio = 1.0 - (x / float(fade_w))
+        alpha = int(248 * (ratio ** 1.35))
+        odraw.line([(x, 0), (x, H)], fill=(255, 255, 255, alpha))
+    canvas = Image.alpha_composite(canvas.convert("RGBA"), overlay).convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+
+    # 1. Logo ufficiale Immobiliare Giancani in alto a sinistra + curva sottostante
+    logo = get_logo_trasparente_ufficiale(max_w=410, max_h=140)
+    if logo:
+        draw.rounded_rectangle([26, 46, 26 + logo.width + 40, 46 + logo.height + 28], radius=22, fill=t["white"])
+        canvas.paste(logo, (46, 60), logo)
+    else:
+        draw.text((44, 118), "IMMOBILIARE GIANCANI", font=get_font(40, bold=True), fill=t["dark"], anchor="lm")
+
+    # Piccola onda decorativa sotto il logo
+    wave_top = [(0, 272)]
+    for i in range(0, 560, 20):
+        wy = int(298 + 26 * math.sin(i / 170.0))
+        wave_top.append((i, wy))
+    wave_top.append((540, 344))
+    wave_top.append((0, 344))
+    draw.polygon(wave_top, fill=t["main"])
+
+    # 2. Banner trapezio inclinato scuro a sinistra con bordo inferiore accent
+    poly_banner = [(0, 386), (562, 326), (582, 846), (0, 922)]
+    draw.polygon(poly_banner, fill=t["dark"])
+    # Riga accent lungo il bordo inferiore inclinato
+    draw.line([(0, 922), (582, 846)], fill=t["accent"], width=10)
+    draw.line([(0, 386), (562, 326)], fill=t["accent"], width=6)
+
+    tipologia = str(m.get("tipologia") or "IMMOBILE").upper().strip()[:16]
+    stato = str(m.get("stato") or "VENDESI").upper().strip()[:14]
+    zona = str(m.get("zona") or "Favara (AG)").strip()[:28]
+
+    draw_fitted_text(
+        draw,
+        stato,
+        (42, 434, 520, 536),
+        max_font_size=82,
+        min_font_size=44,
+        font_type="sans",
+        bold=True,
+        color=t["white"],
+        align="left",
+    )
+    draw_fitted_text(
+        draw,
+        tipologia,
+        (42, 540, 524, 650),
+        max_font_size=76,
+        min_font_size=36,
+        font_type="sans",
+        bold=True,
+        color=t["accent"],
+        align="left",
+    )
+    draw_fitted_text(
+        draw,
+        "IN ESCLUSIVA",
+        (42, 662, 515, 728),
+        max_font_size=44,
+        min_font_size=26,
+        font_type="sans",
+        bold=True,
+        color=t["white"],
+        align="left",
+    )
+
+    # Pin vettoriale + zona dentro il banner
+    px, py = 66, 790
+    draw.ellipse([px - 18, py - 24, px + 18, py + 12], fill=t["white"])
+    draw.polygon([(px - 15, py + 2), (px + 15, py + 2), (px, py + 26)], fill=t["white"])
+    draw.ellipse([px - 7, py - 13, px + 7, py + 1], fill=t["dark"])
+    draw_fitted_text(
+        draw,
+        zona,
+        (100, 756, 530, 822),
+        max_font_size=40,
+        min_font_size=22,
+        font_type="sans",
+        bold=True,
+        color=t["white"],
+        align="left",
+    )
+
+    # 3. Tre righe icona vettoriale + testo sul lato sinistro sotto il banner (zero emoji)
+    mq = formatta_metri_quadri(m.get("mq") or "")
+    locali = str(m.get("locali") or m.get("vani") or "").strip()
+    prezzo = str(m.get("prezzo") or "Info in agenzia").strip()
+
+    rows = [
+        ("house", mq if mq else "Ampi spazi", "superficie"),
+        ("layers", (locali if any(k in locali.lower() for k in ("local", "van", "livell")) else f"{locali} locali") if locali else "Ottimo stato", "distribuzione"),
+        ("tag", prezzo, "prezzo richiesto"),
+    ]
+
+    def _draw_feature_icon(cx, cy, kind, color):
+        if kind == "house":
+            draw.polygon([(cx, cy - 28), (cx - 32, cy - 2), (cx + 32, cy - 2)], outline=color, width=5)
+            draw.rectangle([cx - 22, cy - 2, cx + 22, cy + 28], outline=color, width=5)
+            draw.rectangle([cx - 8, cy + 10, cx + 8, cy + 28], outline=color, width=4)
+        elif kind == "layers":
+            for dy in (-14, 0, 14):
+                pts = [(cx, cy + dy - 12), (cx + 30, cy + dy), (cx, cy + dy + 12), (cx - 30, cy + dy)]
+                draw.polygon(pts, outline=color, width=4)
+        elif kind == "tag":
+            draw.rounded_rectangle([cx - 26, cy - 20, cx + 26, cy + 20], radius=10, outline=color, width=5)
+            draw.ellipse([cx - 14, cy - 6, cx - 2, cy + 6], fill=color)
+            draw.line([(cx + 2, cy - 6), (cx + 16, cy - 6)], fill=color, width=4)
+            draw.line([(cx + 2, cy + 6), (cx + 14, cy + 6)], fill=color, width=4)
+
+    ry = 1045
+    for kind, main_txt, sub_txt in rows:
+        _draw_feature_icon(86, ry, kind, t["dark"])
+        draw_fitted_text(
+            draw,
+            main_txt,
+            (142, ry - 34, 520, ry + 10),
+            max_font_size=38,
+            min_font_size=22,
+            font_type="sans",
+            bold=True,
+            color=t["dark"],
+            align="left",
+        )
+        draw.text((142, ry + 26), sub_txt, font=get_font(25, bold=False), fill=t["main"], anchor="lm")
+        ry += 136
+
+    # 4. Onda inferiore dinamica che sale a sinistra e scende verso destra
+    wave_bot = []
+    for x in range(0, W + 20, 20):
+        t_norm = x / float(W)
+        # Curva morbida dall'alto a sinistra verso il basso a destra
+        y = int(1470 + 275 * (t_norm ** 1.15) - 34 * math.sin(t_norm * math.pi * 1.6))
+        wave_bot.append((x, y))
+    wave_bot_poly = list(wave_bot) + [(W, H), (0, H)]
+    draw.polygon(wave_bot_poly, fill=t["main"])
+    draw.line(wave_bot, fill=t["accent"], width=10)
+
+    # Slogan in bianco sopra l'onda
+    draw.text((48, 1605), "Spazio, comfort", font=get_font(56, bold=True), fill=t["white"], anchor="lm")
+    draw.text((48, 1672), "e valore sicuro!", font=get_font(56, bold=True), fill=t["accent"], anchor="lm")
+    draw.line([(48, 1716), (420, 1716)], fill=t["white"], width=5)
+
+    # Barra contatti finale nitida
+    draw.rectangle([0, H - 92, W, H], fill=t["dark"])
+    draw.rectangle([0, H - 92, W, H - 86], fill=t["accent"])
+    draw.text(
+        (W // 2, H - 46),
+        "Corso Vittorio Veneto 151, Favara (AG)   •   320 166 7156   •   Antonio Giancani",
+        font=get_font(24, bold=True),
+        fill=t["white"],
+        anchor="mm",
+    )
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
