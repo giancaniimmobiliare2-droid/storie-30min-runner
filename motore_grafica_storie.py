@@ -6937,6 +6937,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "pellicola_6foto_stagger", "filmstrip_6foto", "doppia_colonna_6foto", "collage_6foto_stagger",
         "fascia_bassa_ambiente", "ambiente_fascia_bassa", "cimino_fascia", "room_banner_bottom", "didascalia_ambiente",
         "banda_laterale_prezzo", "barra_laterale_prezzo", "malfatti_vendita", "in_vendita_laterale",
+        "scheda_agenzia_colonna", "scheda_colonna_scura", "agenzia_editoriale", "scheda_giancani_colonna", "split_colonna_scheda",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6975,6 +6976,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_fascia_bassa_ambiente_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("banda_laterale_prezzo", "barra_laterale_prezzo", "malfatti_vendita", "in_vendita_laterale"):
             return crea_story_banda_laterale_prezzo_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("scheda_agenzia_colonna", "scheda_colonna_scura", "agenzia_editoriale", "scheda_giancani_colonna", "split_colonna_scheda"):
+            return crea_story_scheda_agenzia_colonna_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -8470,6 +8473,225 @@ def crea_story_banda_laterale_prezzo_9_16(media_info, palette=None, output_path=
         draw.rounded_rectangle([lx1 + 4, ly1 + 5, lx2 + 4, ly2 + 5], radius=18, fill=(0, 0, 0))
         draw.rounded_rectangle([lx1, ly1, lx2, ly2], radius=18, fill=t["white"], outline=t["accent"], width=3)
         canvas.paste(logo, (lx1 + pad_x, ly1 + pad_y), logo)
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_scheda_agenzia_colonna_9_16(media_info, palette=None, output_path=None):
+    """
+    Template 9:16 'Scheda Agenzia Colonna' con layout editoriale a due colonne:
+    - Colonna sinistra scura (37%) con icona casa vettoriale, titolo AGENZIA IMMOBILIARE,
+      zona, 4 punti chiave in cerchi accent, riquadro prezzo richiesto e contatti.
+    - Colonna destra chiara con logo ufficiale Immobiliare Giancani, foto immobile incorniciata,
+      descrizione estesa, 2 punti di forza agenzia e firma Antonio Giancani.
+    Nessun riferimento ad aste; colori dinamici dal giorno settimanale (_get_tema_giorno_settimana).
+    """
+    W, H = 1080, 1920
+    m = media_info or {}
+    t = _get_tema_giorno_settimana(palette)
+
+    canvas = Image.new("RGB", (W, H), t["bg_light"])
+    draw = ImageDraw.Draw(canvas)
+
+    col_w = 402
+    border_pad = 12
+
+    # Sfondo colonna sinistra scura e divisore verticale accent
+    draw.rectangle([0, 0, col_w, H], fill=t["dark"])
+    draw.rectangle([col_w - 2, 0, col_w + 4, H], fill=t["accent"])
+
+    # Cornice perimetrale sottile accent
+    draw.rectangle([border_pad, border_pad, W - border_pad, H - border_pad], outline=t["accent"], width=4)
+
+    # --- COLONNA SINISTRA SCURA ---
+    # Piccola icona casa vettoriale elegante in alto (sostituisce martello asta)
+    hx, hy = col_w // 2, 130
+    draw.polygon([(hx, hy - 54), (hx - 62, hy - 2), (hx + 62, hy - 2)], fill=t["accent"])
+    draw.rectangle([hx - 44, hy - 2, hx + 44, hy + 48], fill=t["accent"])
+    draw.rectangle([hx - 14, hy + 14, hx + 14, hy + 48], fill=t["dark"])
+    draw.rectangle([hx - 34, hy + 8, hx - 20, hy + 22], fill=t["dark"])
+    draw.rectangle([hx + 20, hy + 8, hx + 34, hy + 22], fill=t["dark"])
+
+    # Titolo AGENZIA / IMMOBILIARE
+    draw.text((40, 260), "AGENZIA", font=get_font(62, bold=True), fill=t["white"], anchor="lm")
+    draw.text((40, 326), "IMMOBILIARE", font=get_font(38, bold=True), fill=t["accent"], anchor="lm")
+    draw.line([(40, 376), (col_w - 40, 376)], fill=t["accent"], width=4)
+
+    zona = str(m.get("zona") or "Favara (AG)").strip()
+    draw_fitted_text(
+        draw,
+        zona,
+        (40, 404, col_w - 36, 464),
+        max_font_size=34,
+        min_font_size=22,
+        font_type="sans",
+        bold=True,
+        color=t["accent"],
+        align="left",
+    )
+
+    # Helper icone circolari vettoriali (zero emoji)
+    def _draw_circle_icon(cx, cy, r, kind, stroke_color, bg_color=None):
+        if bg_color:
+            draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=bg_color, outline=stroke_color, width=3)
+        else:
+            draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=stroke_color, width=3)
+        if kind == "house":
+            draw.polygon([(cx, cy - 13), (cx - 14, cy - 1), (cx + 14, cy - 1)], outline=stroke_color, width=2)
+            draw.rectangle([cx - 10, cy - 1, cx + 10, cy + 12], outline=stroke_color, width=2)
+        elif kind == "check":
+            draw.line([(cx - 11, cy + 1), (cx - 3, cy + 10), (cx + 12, cy - 9)], fill=stroke_color, width=4)
+        elif kind == "grid":
+            draw.rectangle([cx - 11, cy - 11, cx + 11, cy + 11], outline=stroke_color, width=2)
+            draw.line([(cx - 11, cy - 3), (cx + 11, cy - 3)], fill=stroke_color, width=2)
+            draw.line([(cx - 11, cy + 4), (cx + 11, cy + 4)], fill=stroke_color, width=2)
+        elif kind == "doc":
+            draw.rectangle([cx - 9, cy - 12, cx + 9, cy + 12], outline=stroke_color, width=2)
+            draw.line([(cx - 5, cy - 5), (cx + 5, cy - 5)], fill=stroke_color, width=2)
+            draw.line([(cx - 5, cy + 1), (cx + 5, cy + 1)], fill=stroke_color, width=2)
+            draw.line([(cx - 5, cy + 7), (cx + 3, cy + 7)], fill=stroke_color, width=2)
+        elif kind == "phone":
+            draw.rounded_rectangle([cx - 8, cy - 13, cx + 8, cy + 13], radius=3, outline=stroke_color, width=2)
+            draw.ellipse([cx - 2, cy + 6, cx + 2, cy + 10], fill=stroke_color)
+
+    tipologia = str(m.get("tipologia") or "IMMOBILE").upper().strip()[:18]
+    mq = formatta_metri_quadri(m.get("mq") or "")
+    locali = str(m.get("locali") or m.get("vani") or "").strip()
+    bagni = str(m.get("bagni") or "").strip()
+
+    bullet_items = [
+        ("house", tipologia),
+        ("grid", mq if mq else "Ampi spazi"),
+        ("check", (locali if any(k in locali.lower() for k in ("local", "van", "camer")) else f"{locali} locali") if locali else "In vendita"),
+        ("doc", (bagni if "bagn" in bagni.lower() else f"{bagni} bagni") if bagni else "Esclusiva"),
+    ]
+
+    by_item = 530
+    for kind, label in bullet_items:
+        _draw_circle_icon(68, by_item, 27, kind, t["accent"])
+        draw_fitted_text(
+            draw,
+            str(label).upper()[:22],
+            (110, by_item - 24, col_w - 28, by_item + 24),
+            max_font_size=26,
+            min_font_size=18,
+            font_type="sans",
+            bold=True,
+            color=t["white"],
+            align="left",
+        )
+        by_item += 92
+
+    # Box prezzo richiesto incorniciato in accent
+    prezzo = str(m.get("prezzo") or "Info in agenzia").strip()
+    px1, py1, px2, py2 = 34, 960, col_w - 34, 1140
+    draw.rectangle([px1, py1, px2, py2], outline=t["accent"], width=3)
+    draw.text((px1 + 20, py1 + 44), "Prezzo richiesto:", font=get_font(25, bold=False), fill=t["white"], anchor="lm")
+    draw_fitted_text(
+        draw,
+        prezzo,
+        (px1 + 18, py1 + 78, px2 - 18, py2 - 18),
+        max_font_size=50,
+        min_font_size=26,
+        font_type="sans",
+        bold=True,
+        color=t["accent"],
+        align="left",
+    )
+
+    # Info e visite in basso nella colonna sinistra
+    _draw_circle_icon(68, 1265, 27, "phone", t["accent"])
+    draw.text((110, 1244), "Info e visite", font=get_font(26, bold=True), fill=t["white"], anchor="lm")
+    draw.text((110, 1284), "320 166 7156", font=get_font(28, bold=True), fill=t["accent"], anchor="lm")
+
+    # Sede in fondo alla colonna sinistra
+    draw.line([(40, 1738), (col_w - 40, 1738)], fill=t["accent"], width=2)
+    draw.text((40, 1780), "Corso Vittorio Veneto 151", font=get_font(21, bold=False), fill=t["soft"], anchor="lm")
+    draw.text((40, 1814), "Favara (AG)", font=get_font(23, bold=True), fill=t["white"], anchor="lm")
+    draw.text((40, 1854), "Antonio Giancani", font=get_font(22, bold=True), fill=t["accent"], anchor="lm")
+
+    # --- COLONNA DESTRA CHIARA ---
+    rx_left = col_w + 40
+    rx_right = W - 40
+    rw_inner = rx_right - rx_left
+
+    # 1. Logo ufficiale Immobiliare Giancani centrato in alto nella colonna destra
+    logo = get_logo_trasparente_ufficiale(max_w=rw_inner - 24, max_h=156)
+    if logo:
+        lx = rx_left + (rw_inner - logo.width) // 2
+        ly = 62 + (156 - logo.height) // 2
+        canvas.paste(logo, (lx, ly), logo)
+    else:
+        draw.text((rx_left + rw_inner // 2, 130), "IMMOBILIARE GIANCANI", font=get_font(38, bold=True), fill=t["dark"], anchor="mm")
+
+    draw.line([(rx_left, 246), (rx_right, 246)], fill=t["accent"], width=3)
+
+    # 2. Foto principale incorniciata
+    foto_y1 = 278
+    foto_h = 560
+    foto_y2 = foto_y1 + foto_h
+    base_photo = get_clean_property_photo(m, target_size=(rw_inner, foto_h))
+    if base_photo:
+        canvas.paste(base_photo, (rx_left, foto_y1))
+    else:
+        draw.rectangle([rx_left, foto_y1, rx_right, foto_y2], fill=t["soft"])
+    draw.rectangle([rx_left, foto_y1, rx_right, foto_y2], outline=t["accent"], width=4)
+
+    # 3. Titolo immobile
+    titolo = str(m.get("titolo") or "Proposta immobiliare esclusiva").strip()
+    draw_fitted_text(
+        draw,
+        titolo,
+        (rx_left, foto_y2 + 34, rx_right, foto_y2 + 126),
+        max_font_size=38,
+        min_font_size=24,
+        font_type="sans",
+        bold=True,
+        color=t["dark"],
+        align="left",
+    )
+
+    # 4. Descrizione pulita e ben leggibile
+    desc_raw = str(m.get("descrizione") or m.get("testo_f") or m.get("note") or "").replace("\n", " ").strip()
+    if not desc_raw:
+        mq_txt = f" di {mq}" if mq else ""
+        desc_raw = f"{tipologia.title()}{mq_txt} situato a {zona}, ambienti luminosi e ben distribuiti. Contatta la nostra agenzia per maggiori informazioni e per fissare una visita."
+    if len(desc_raw) > 280:
+        cut = desc_raw[:280]
+        desc_raw = (cut[:cut.rfind(" ")] if " " in cut else cut).strip() + "..."
+
+    draw_fitted_text(
+        draw,
+        desc_raw,
+        (rx_left, foto_y2 + 144, rx_right, foto_y2 + 430),
+        max_font_size=30,
+        min_font_size=20,
+        font_type="sans",
+        bold=False,
+        color=t["dark"],
+        align="left",
+    )
+
+    # 5. Divisore accent + 2 punti di forza dell'agenzia (senza testi asta)
+    div1_y = 1320
+    draw.line([(rx_left, div1_y), (rx_right, div1_y)], fill=t["accent"], width=3)
+
+    _draw_circle_icon(rx_left + 32, div1_y + 84, 30, "check", t["accent"])
+    draw.text((rx_left + 80, div1_y + 84), "Assistenza completa fino al rogito", font=get_font(27, bold=True), fill=t["dark"], anchor="lm")
+
+    _draw_circle_icon(rx_left + 32, div1_y + 184, 30, "house", t["accent"])
+    draw.text((rx_left + 80, div1_y + 184), "Valutazione e consulenza gratuita", font=get_font(27, bold=True), fill=t["dark"], anchor="lm")
+
+    div2_y = div1_y + 264
+    draw.line([(rx_left, div2_y), (rx_right, div2_y)], fill=t["accent"], width=3)
+
+    # 6. Chiusura brand & contatti in basso a destra
+    draw.text((rx_left, div2_y + 72), "IMMOBILIARE GIANCANI", font=get_font(34, bold=True), fill=t["dark"], anchor="lm")
+    draw.text((rx_left, div2_y + 120), "Corso Vittorio Veneto 151, Favara (AG)", font=get_font(25, bold=False), fill=t["dark"], anchor="lm")
+    draw.text((rx_left, div2_y + 168), "Antonio Giancani  •  320 166 7156", font=get_font(29, bold=True), fill=t["main"], anchor="lm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
