@@ -6936,6 +6936,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "nuova_acquisizione_scheda", "acquisizione_scheda", "morana_scheda", "scheda_nuova_acquisizione",
         "pellicola_6foto_stagger", "filmstrip_6foto", "doppia_colonna_6foto", "collage_6foto_stagger",
         "fascia_bassa_ambiente", "ambiente_fascia_bassa", "cimino_fascia", "room_banner_bottom", "didascalia_ambiente",
+        "banda_laterale_prezzo", "barra_laterale_prezzo", "malfatti_vendita", "in_vendita_laterale",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6972,6 +6973,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_pellicola_6foto_stagger_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("fascia_bassa_ambiente", "ambiente_fascia_bassa", "cimino_fascia", "room_banner_bottom", "didascalia_ambiente"):
             return crea_story_fascia_bassa_ambiente_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("banda_laterale_prezzo", "barra_laterale_prezzo", "malfatti_vendita", "in_vendita_laterale"):
+            return crea_story_banda_laterale_prezzo_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -8305,6 +8308,168 @@ def crea_story_fascia_bassa_ambiente_9_16(media_info, palette=None, output_path=
         fill=t["white"],
         anchor="mm",
     )
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_banda_laterale_prezzo_9_16(media_info, palette=None, output_path=None):
+    """
+    Template 9:16 'Banda Laterale Prezzo' ispirato alla grafica con fascia verticale sinistra
+    colorata (logo ufficiale in alto + scritta verticale 'IN VENDITA' in basso), foto ampia con
+    badge codice/riferimento in alto a destra e blocco inferiore scuro con prezzo grande, zona,
+    metri quadri / locali / bagni separati da barre verticali accent e firma Immobiliare Giancani.
+    Colori dinamici in base al giorno della settimana (_get_tema_giorno_settimana).
+    """
+    W, H = 1080, 1920
+    m = media_info or {}
+    t = _get_tema_giorno_settimana(palette)
+
+    canvas = Image.new("RGB", (W, H), t["dark"])
+    draw = ImageDraw.Draw(canvas)
+
+    side_w = 152
+    box_h = 468
+    photo_w = W - side_w
+    photo_h = H - box_h
+
+    # 1. Foto principale nell'area destra superiore
+    base_photo = get_clean_property_photo(m, target_size=(photo_w, photo_h))
+    if base_photo:
+        canvas.paste(base_photo, (side_w, 0))
+    else:
+        draw.rectangle([side_w, 0, W, photo_h], fill=t["bg_light"])
+
+    # Badge riferimento / codice in alto a destra
+    rif = str(m.get("rif") or m.get("codice") or m.get("id_immobile") or "").strip()
+    if rif and not rif.lower().startswith("rif"):
+        rif_txt = f"Rif. {rif}"[:14]
+    elif rif:
+        rif_txt = rif[:14]
+    else:
+        rif_txt = "Favara (AG)"
+    f_rif = get_font(28, bold=True)
+    try:
+        rb = draw.textbbox((0, 0), rif_txt, font=f_rif)
+        rw = (rb[2] - rb[0]) + 44
+    except Exception:
+        rw = len(rif_txt) * 18 + 44
+    rx2 = W - 32
+    rx1 = rx2 - rw
+    draw.rounded_rectangle([rx1, 36, rx2, 92], radius=16, fill=t["dark"], outline=t["accent"], width=2)
+    draw.text(((rx1 + rx2) // 2, 64), rif_txt, font=f_rif, fill=t["white"], anchor="mm")
+
+    # 2. Blocco inferiore scuro a destra della fascia laterale
+    by = photo_h
+    draw.rectangle([side_w, by, W, H], fill=t["dark"])
+    draw.rectangle([side_w, by, W, by + 6], fill=t["accent"])
+
+    prezzo = str(m.get("prezzo") or "Info in agenzia").strip()
+    draw_fitted_text(
+        draw,
+        prezzo,
+        (side_w + 48, by + 44, W - 44, by + 168),
+        max_font_size=92,
+        min_font_size=46,
+        font_type="sans",
+        bold=True,
+        color=t["white"],
+        align="left",
+    )
+
+    zona = str(m.get("zona") or "Favara (AG)").strip()
+    titolo = str(m.get("titolo") or m.get("indirizzo") or "Soluzione selezionata").strip()
+    sub_line = f"{zona} — {titolo}"
+    if len(sub_line) > 54:
+        sub_line = sub_line[:51].rstrip() + "..."
+    draw_fitted_text(
+        draw,
+        sub_line,
+        (side_w + 48, by + 180, W - 44, by + 236),
+        max_font_size=34,
+        min_font_size=22,
+        font_type="sans",
+        bold=False,
+        color=t["white"],
+        align="left",
+    )
+
+    # Specs separate da barre verticali color accent (metri quadri per esteso)
+    mq = formatta_metri_quadri(m.get("mq") or "")
+    locali = str(m.get("locali") or m.get("vani") or "").strip()
+    bagni = str(m.get("bagni") or "").strip()
+    specs = []
+    if mq:
+        specs.append(mq)
+    if locali:
+        specs.append(locali if any(k in locali.lower() for k in ("local", "van", "camer")) else f"{locali} locali")
+    if bagni:
+        specs.append(bagni if "bagn" in bagni.lower() else f"{bagni} bagni")
+    if not specs:
+        specs = [str(m.get("tipologia") or "Immobile in vendita").strip(), "Favara (AG)"]
+
+    sx = side_w + 48
+    sy = by + 278
+    f_spec = get_font(31, bold=True)
+    for i, sp in enumerate(specs[:3]):
+        if sx > W - 120:
+            break
+        draw.text((sx, sy), sp, font=f_spec, fill=t["soft"], anchor="lm")
+        try:
+            sb = draw.textbbox((sx, sy), sp, font=f_spec, anchor="lm")
+            sx = sb[2]
+        except Exception:
+            sx += len(sp) * 18
+        if i < len(specs[:3]) - 1 and sx < W - 160:
+            sx += 22
+            draw.line([(sx, sy - 18), (sx, sy + 18)], fill=t["accent"], width=4)
+            sx += 22
+
+    # Firma brand e contatti in basso nel blocco scuro
+    draw.line([(side_w + 48, H - 118), (W - 44, H - 118)], fill=t["main"], width=2)
+    draw.text(
+        (W - 44, H - 78),
+        "Immobiliare Giancani  •  320 166 7156",
+        font=get_font(27, bold=True),
+        fill=t["accent"],
+        anchor="rm",
+    )
+    draw.text(
+        (W - 44, H - 38),
+        "Corso Vittorio Veneto 151, Favara (AG)  •  Antonio Giancani",
+        font=get_font(22, bold=False),
+        fill=t["white"],
+        anchor="rm",
+    )
+
+    # 3. Banda verticale sinistra a tutta altezza con colore settimanale
+    draw.rectangle([0, 0, side_w, H], fill=t["main"])
+    draw.line([(side_w, 0), (side_w, H)], fill=t["accent"], width=4)
+
+    # Scritta verticale ruotata in basso nella banda sinistra
+    tip_raw = str(m.get("stato") or "IN VENDITA").upper().strip()
+    if len(tip_raw) > 16:
+        tip_raw = "IN VENDITA"
+    f_vert = get_font(44, bold=True)
+    tmp_w, tmp_h = 540, 80
+    txt_img = Image.new("RGBA", (tmp_w, tmp_h), (0, 0, 0, 0))
+    tdraw = ImageDraw.Draw(txt_img)
+    tdraw.text((tmp_w // 2, tmp_h // 2), tip_raw, font=f_vert, fill=(255, 255, 255, 255), anchor="mm")
+    rot = txt_img.rotate(90, expand=True)
+    canvas.paste(rot, ((side_w - rot.width) // 2, H - rot.height - 56), rot)
+
+    # Logo ufficiale in card bianca in alto a sinistra
+    logo = get_logo_trasparente_ufficiale(max_w=196, max_h=82)
+    if logo:
+        lx1, ly1 = 18, 42
+        pad_x, pad_y = 20, 14
+        lx2 = lx1 + logo.width + pad_x * 2
+        ly2 = ly1 + logo.height + pad_y * 2
+        draw.rounded_rectangle([lx1 + 4, ly1 + 5, lx2 + 4, ly2 + 5], radius=18, fill=(0, 0, 0))
+        draw.rounded_rectangle([lx1, ly1, lx2, ly2], radius=18, fill=t["white"], outline=t["accent"], width=3)
+        canvas.paste(logo, (lx1 + pad_x, ly1 + pad_y), logo)
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
