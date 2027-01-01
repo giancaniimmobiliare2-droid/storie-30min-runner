@@ -6935,6 +6935,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "sicilia_collage_curva", "collage_curva", "balestrate_collage", "collage_6foto_sicilia",
         "nuova_acquisizione_scheda", "acquisizione_scheda", "morana_scheda", "scheda_nuova_acquisizione",
         "pellicola_6foto_stagger", "filmstrip_6foto", "doppia_colonna_6foto", "collage_6foto_stagger",
+        "fascia_bassa_ambiente", "ambiente_fascia_bassa", "cimino_fascia", "room_banner_bottom", "didascalia_ambiente",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6969,6 +6970,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_nuova_acquisizione_scheda_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("pellicola_6foto_stagger", "filmstrip_6foto", "doppia_colonna_6foto", "collage_6foto_stagger"):
             return crea_story_pellicola_6foto_stagger_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("fascia_bassa_ambiente", "ambiente_fascia_bassa", "cimino_fascia", "room_banner_bottom", "didascalia_ambiente"):
+            return crea_story_fascia_bassa_ambiente_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -8172,6 +8175,136 @@ def crea_story_pellicola_6foto_stagger_9_16(media_info, palette=None, output_pat
     draw.text((W // 2, H - 40),
               "Corso Vittorio Veneto 151, Favara (AG)   •   320 166 7156   •   Antonio Giancani",
               font=get_font(24, bold=True), fill=t["white"], anchor="mm")
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_fascia_bassa_ambiente_9_16(media_info, palette=None, output_path=None):
+    """
+    Template 9:16 'Fascia Bassa Ambiente' ispirato alla grafica con foto a tutto schermo,
+    logo flottante bianco in basso a destra, fascia accent sottile e barra inferiore scura
+    con etichetta tipologia, titolo immobile, metri quadri, prezzo e contatti Immobiliare Giancani.
+    Colori dinamici in base al giorno della settimana (_get_tema_giorno_settimana).
+    """
+    W, H = 1080, 1920
+    m = media_info or {}
+    t = _get_tema_giorno_settimana(palette)
+
+    canvas = Image.new("RGB", (W, H), t["dark"])
+    draw = ImageDraw.Draw(canvas)
+
+    # 1. Foto principale a tutto schermo sopra la fascia inferiore
+    bar_h = 248
+    stripe_h = 12
+    photo_h = H - bar_h - stripe_h
+
+    base_photo = get_clean_property_photo(m, target_size=(W, photo_h))
+    if base_photo:
+        canvas.paste(base_photo, (0, 0))
+    else:
+        draw.rectangle([0, 0, W, photo_h], fill=t["bg_light"])
+
+    # Leggera sfumatura inferiore sulla foto per stacco morbido con logo card e fascia
+    grad = Image.new("RGBA", (W, 180), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(grad)
+    for y in range(180):
+        alpha = int(105 * (y / 179.0) ** 1.4)
+        gdraw.line([(0, y), (W, y)], fill=(0, 0, 0, alpha))
+    canvas.paste(Image.alpha_composite(canvas.crop((0, photo_h - 180, W, photo_h)).convert("RGBA"), grad).convert("RGB"), (0, photo_h - 180))
+
+    # 2. Card bianca flottante con logo ufficiale Immobiliare Giancani in basso a destra
+    logo = get_logo_trasparente_ufficiale(max_w=320, max_h=110)
+    if logo:
+        pad_x, pad_y = 28, 18
+        cw = logo.width + pad_x * 2
+        ch = logo.height + pad_y * 2
+        cx2 = W - 36
+        cx1 = cx2 - cw
+        cy2 = photo_h - 28
+        cy1 = cy2 - ch
+        # Ombra leggera
+        draw.rounded_rectangle([cx1 + 5, cy1 + 6, cx2 + 5, cy2 + 6], radius=22, fill=(0, 0, 0))
+        draw.rounded_rectangle([cx1, cy1, cx2, cy2], radius=22, fill=t["white"], outline=t["accent"], width=4)
+        canvas.paste(logo, (cx1 + pad_x, cy1 + pad_y), logo)
+
+    # 3. Sottile linea accent orizzontale a tutta larghezza
+    draw.rectangle([0, photo_h, W, photo_h + stripe_h], fill=t["accent"])
+
+    # 4. Barra inferiore scura a tutta larghezza
+    by = photo_h + stripe_h
+    draw.rectangle([0, by, W, H], fill=t["dark"])
+
+    tipologia = str(m.get("tipologia") or "IN VENDITA").upper().strip()[:20]
+    titolo = str(m.get("titolo") or "Ambiente luminoso pronto da vivere").strip()
+    zona = str(m.get("zona") or "Favara (AG)").strip()
+    mq = formatta_metri_quadri(m.get("mq") or "")
+    prezzo = str(m.get("prezzo") or "Info in agenzia").strip()
+
+    # Riga 1: etichetta tipologia in colore accent + titolo bianco accanto
+    f_label = get_font(38, bold=True)
+    label_txt = f"{tipologia}"
+    draw.text((44, by + 56), label_txt, font=f_label, fill=t["accent"], anchor="lm")
+    try:
+        lb = draw.textbbox((44, by + 56), label_txt, font=f_label, anchor="lm")
+        title_x = lb[2] + 24
+    except Exception:
+        title_x = 44 + len(label_txt) * 24 + 24
+
+    if title_x < W - 260:
+        draw_fitted_text(
+            draw,
+            titolo,
+            (title_x, by + 24, W - 44, by + 88),
+            max_font_size=38,
+            min_font_size=22,
+            font_type="sans",
+            bold=True,
+            color=t["white"],
+            align="left",
+        )
+    else:
+        draw_fitted_text(
+            draw,
+            titolo,
+            (44, by + 86, W - 44, by + 132),
+            max_font_size=32,
+            min_font_size=20,
+            font_type="sans",
+            bold=True,
+            color=t["white"],
+            align="left",
+        )
+
+    # Riga 2: zona • metri quadri • prezzo
+    meta_parts = [zona]
+    if mq:
+        meta_parts.append(mq)
+    meta_parts.append(prezzo)
+    meta_str = "   •   ".join(meta_parts)
+    draw_fitted_text(
+        draw,
+        meta_str,
+        (44, by + 100, W - 44, by + 154),
+        max_font_size=32,
+        min_font_size=20,
+        font_type="sans",
+        bold=True,
+        color=t["soft"],
+        align="left",
+    )
+
+    # Riga 3: linea divisoria + contatti Immobiliare Giancani
+    draw.line([(44, H - 72), (W - 44, H - 72)], fill=t["main"], width=2)
+    draw.text(
+        (W // 2, H - 36),
+        "Corso Vittorio Veneto 151, Favara (AG)   •   320 166 7156   •   Antonio Giancani",
+        font=get_font(23, bold=True),
+        fill=t["white"],
+        anchor="mm",
+    )
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
