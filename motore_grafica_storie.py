@@ -6939,6 +6939,7 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
         "banda_laterale_prezzo", "barra_laterale_prezzo", "malfatti_vendita", "in_vendita_laterale",
         "scheda_agenzia_colonna", "scheda_colonna_scura", "agenzia_editoriale", "scheda_giancani_colonna", "split_colonna_scheda",
         "vendesi_onda_diagonale", "midi_vendesi_onda", "onda_diagonale", "vendesi_stabile_onda", "banner_obliquo_onda",
+        "riquadro_vetro_offerta", "vetro_ribassato", "fontanello_vetro", "riquadro_trasparente_destra", "proposta_vetro_offerta",
     ):
         if day_of_week is not None and isinstance(palette, dict) and palette.get("primary_dark"):
             pal_week = palette
@@ -6981,6 +6982,8 @@ def crea_story_9_16(media_info, style="auto", palette=None, output_path=None, da
             return crea_story_scheda_agenzia_colonna_9_16(media_info, palette=pal_week, output_path=output_path)
         elif style_clean in ("vendesi_onda_diagonale", "midi_vendesi_onda", "onda_diagonale", "vendesi_stabile_onda", "banner_obliquo_onda"):
             return crea_story_vendesi_onda_diagonale_9_16(media_info, palette=pal_week, output_path=output_path)
+        elif style_clean in ("riquadro_vetro_offerta", "vetro_ribassato", "fontanello_vetro", "riquadro_trasparente_destra", "proposta_vetro_offerta"):
+            return crea_story_riquadro_vetro_offerta_9_16(media_info, palette=pal_week, output_path=output_path)
         else:
             return crea_story_nuova_costruzione_pillole_9_16(media_info, palette=pal_week, output_path=output_path)
     else:
@@ -8878,6 +8881,236 @@ def crea_story_vendesi_onda_diagonale_9_16(media_info, palette=None, output_path
         fill=t["white"],
         anchor="mm",
     )
+
+    if output_path:
+        canvas.save(output_path, "PNG", quality=95)
+        return output_path
+    return canvas
+
+
+def crea_story_riquadro_vetro_offerta_9_16(media_info, palette=None, output_path=None):
+    """
+    Template 9:16 'Riquadro Vetro Offerta' con foto immobile a tutto schermo, fascia superiore
+    con profilo casa stilizzato in bianco, riquadro semitrasparente sulla destra (logo ufficiale
+    Immobiliare Giancani, 'PROPONE IN VENDITA', caratteristiche, zona, metri quadri per esteso,
+    prezzo con eventuale prezzo barrato), badge 'PREZZO RIBASSATO' / 'OCCASIONE IN VENDITA'
+    in basso a sinistra e barra contatti con icone vettoriali (zero emoji).
+    Colori dinamici dal giorno settimanale (_get_tema_giorno_settimana).
+    """
+    W, H = 1080, 1920
+    m = media_info or {}
+    t = _get_tema_giorno_settimana(palette)
+
+    canvas = Image.new("RGB", (W, H), t["dark"])
+    base_photo = get_clean_property_photo(m, target_size=(W, H))
+    if base_photo:
+        canvas.paste(base_photo, (0, 0))
+
+    canvas_rgba = canvas.convert("RGBA")
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    odraw = ImageDraw.Draw(overlay)
+
+    mr, mg, mb = t["main"]
+    dr, dg, db = t["dark"]
+    ar, ag, ab = t["accent"]
+
+    # 1. Barra superiore semitrasparente con linea e profilo tetto casa in bianco
+    top_h = 128
+    odraw.rectangle([0, 0, W, top_h], fill=(dr, dg, db, 185))
+    roof_y = 92
+    odraw.line([(0, roof_y), (660, roof_y)], fill=(255, 255, 255, 235), width=5)
+    odraw.line([(660, roof_y), (780, 32), (900, roof_y)], fill=(255, 255, 255, 235), width=5)
+    odraw.line([(900, roof_y), (W, roof_y)], fill=(255, 255, 255, 235), width=5)
+    # Piccola finestra 4 quadrati dentro il tetto
+    for wx in (765, 785):
+        for wy in (60, 76):
+            odraw.rectangle([wx, wy, wx + 12, wy + 10], fill=(255, 255, 255, 235))
+
+    # 2. Riquadro verticale semitrasparente sul lato destro
+    cx1, cy1, cx2, cy2 = 468, 250, W - 40, 1656
+    odraw.rounded_rectangle([cx1, cy1, cx2, cy2], radius=22, fill=(mr, mg, mb, 212), outline=(255, 255, 255, 220), width=4)
+
+    # 3. Badge in basso a sinistra ("PREZZO RIBASSATO" o "OCCASIONE IN VENDITA")
+    old_prezzo = str(m.get("prezzo_precedente") or m.get("vecchio_prezzo") or m.get("prezzo_barrato") or "").strip()
+    has_drop = bool(old_prezzo)
+    bx1, by1, bx2, by2 = 34, 1500, 444, 1656
+    odraw.rounded_rectangle([bx1, by1, bx2, by2], radius=16, fill=(dr, dg, db, 220), outline=(ar, ag, ab, 240), width=4)
+
+    # 4. Barra contatti finale piena in basso
+    foot_y = 1766
+    odraw.rectangle([0, foot_y, W, H], fill=(dr, dg, db, 238))
+    odraw.rectangle([0, foot_y, W, foot_y + 8], fill=(ar, ag, ab, 255))
+
+    canvas = Image.alpha_composite(canvas_rgba, overlay).convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+
+    # Contenuto riquadro destro semitrasparente
+    cw = cx2 - cx1
+    ccx = (cx1 + cx2) // 2
+
+    # Card bianca con logo ufficiale Immobiliare Giancani in alto nel riquadro
+    logo = get_logo_trasparente_ufficiale(max_w=cw - 92, max_h=126)
+    if logo:
+        lp_x, lp_y = 24, 16
+        lw = logo.width + lp_x * 2
+        lh = logo.height + lp_y * 2
+        lx1 = ccx - lw // 2
+        ly1 = cy1 + 36
+        draw.rounded_rectangle([lx1, ly1, lx1 + lw, ly1 + lh], radius=18, fill=t["white"], outline=t["accent"], width=3)
+        canvas.paste(logo, (lx1 + lp_x, ly1 + lp_y), logo)
+        y_cur = ly1 + lh + 48
+    else:
+        draw.text((ccx, cy1 + 88), "IMMOBILIARE GIANCANI", font=get_font(34, bold=True), fill=t["white"], anchor="mm")
+        y_cur = cy1 + 148
+
+    draw.line([(cx1 + 36, y_cur - 16), (cx2 - 36, y_cur - 16)], fill=t["accent"], width=4)
+    draw.text((ccx, y_cur + 26), "PROPONE IN VENDITA", font=get_font(33, bold=True), fill=t["accent"], anchor="mm")
+    y_cur += 92
+
+    tipologia = str(m.get("tipologia") or "APPARTAMENTO").upper().strip()[:22]
+    locali = str(m.get("locali") or m.get("vani") or "").strip()
+    titolo = str(m.get("titolo") or "In ottime condizioni").strip()
+    zona = str(m.get("zona") or "Favara (AG)").upper().strip()[:32]
+    mq = formatta_metri_quadri(m.get("mq") or "")
+    prezzo = str(m.get("prezzo") or "Info in agenzia").strip()
+
+    # Blocchi descrittivi centrati
+    info_lines = [
+        (tipologia, 38, t["white"]),
+        ((locali.upper() if any(k in locali.lower() for k in ("van", "local", "camer")) else f"{locali} LOCALI") if locali else "SPAZI LUMINOSI", 31, t["soft"]),
+        (titolo.upper()[:42], 27, t["white"]),
+    ]
+    for txt, max_sz, col in info_lines:
+        draw_fitted_text(
+            draw,
+            txt,
+            (cx1 + 28, y_cur, cx2 - 28, y_cur + 68),
+            max_font_size=max_sz,
+            min_font_size=20,
+            font_type="sans",
+            bold=True,
+            color=col,
+            align="center",
+        )
+        y_cur += 82
+
+    y_cur += 14
+    draw.line([(cx1 + 64, y_cur), (cx2 - 64, y_cur)], fill=t["white"], width=2)
+    y_cur += 28
+
+    draw.text((ccx, y_cur + 16), "ZONA:", font=get_font(24, bold=True), fill=t["accent"], anchor="mm")
+    draw_fitted_text(
+        draw,
+        zona,
+        (cx1 + 28, y_cur + 40, cx2 - 28, y_cur + 102),
+        max_font_size=32,
+        min_font_size=20,
+        font_type="sans",
+        bold=True,
+        color=t["white"],
+        align="center",
+    )
+    y_cur += 122
+
+    if mq:
+        draw.text((ccx, y_cur + 16), "DIMENSIONE:", font=get_font(24, bold=True), fill=t["accent"], anchor="mm")
+        draw_fitted_text(
+            draw,
+            mq.upper(),
+            (cx1 + 28, y_cur + 40, cx2 - 28, y_cur + 96),
+            max_font_size=33,
+            min_font_size=20,
+            font_type="sans",
+            bold=True,
+            color=t["white"],
+            align="center",
+        )
+        y_cur += 118
+
+    # Sezione prezzo in basso nel riquadro destro
+    draw.line([(cx1 + 44, cy2 - 252), (cx2 - 44, cy2 - 252)], fill=t["accent"], width=3)
+    if has_drop:
+        draw_fitted_text(
+            draw,
+            old_prezzo,
+            (cx1 + 42, cy2 - 228, cx2 - 42, cy2 - 150),
+            max_font_size=52,
+            min_font_size=28,
+            font_type="sans",
+            bold=True,
+            color=t["soft"],
+            align="center",
+        )
+        # Linea diagonale rossa di barrato
+        draw.line([(cx1 + 98, cy2 - 166), (cx2 - 98, cy2 - 216)], fill=(239, 68, 68), width=9)
+        draw_fitted_text(
+            draw,
+            prezzo,
+            (cx1 + 28, cy2 - 134, cx2 - 28, cy2 - 26),
+            max_font_size=82,
+            min_font_size=40,
+            font_type="sans",
+            bold=True,
+            color=t["white"],
+            align="center",
+        )
+    else:
+        draw.text((ccx, cy2 - 208), "PREZZO RICHIESTO", font=get_font(26, bold=True), fill=t["accent"], anchor="mm")
+        draw_fitted_text(
+            draw,
+            prezzo,
+            (cx1 + 28, cy2 - 168, cx2 - 28, cy2 - 44),
+            max_font_size=80,
+            min_font_size=38,
+            font_type="sans",
+            bold=True,
+            color=t["white"],
+            align="center",
+        )
+
+    # Testo badge in basso a sinistra
+    if has_drop:
+        draw_fitted_text(
+            draw,
+            "PREZZO\nRIBASSATO",
+            (bx1 + 18, by1 + 16, bx2 - 18, by2 - 16),
+            max_font_size=50,
+            min_font_size=28,
+            font_type="sans",
+            bold=True,
+            color=(255, 72, 72),
+            align="center",
+        )
+    else:
+        draw_fitted_text(
+            draw,
+            "OCCASIONE\nIN VENDITA",
+            (bx1 + 18, by1 + 16, bx2 - 18, by2 - 16),
+            max_font_size=48,
+            min_font_size=26,
+            font_type="sans",
+            bold=True,
+            color=t["accent"],
+            align="center",
+        )
+
+    # Barra contatti inferiore con icone vettoriali circolari (pin + telefono)
+    fy_mid = foot_y + 78
+    # Icona pin sinistra
+    px, py = 74, fy_mid
+    draw.ellipse([px - 26, py - 26, px + 26, py + 26], fill=t["white"])
+    draw.ellipse([px - 10, py - 14, px + 10, py + 6], fill=t["dark"])
+    draw.polygon([(px - 8, py + 1), (px + 8, py + 1), (px, py + 15)], fill=t["dark"])
+    draw.ellipse([px - 4, py - 8, px + 4, py], fill=t["white"])
+    draw.text((116, fy_mid), "Corso Vittorio Veneto 151, Favara (AG)", font=get_font(26, bold=True), fill=t["white"], anchor="lm")
+
+    # Icona telefono destra
+    tx, ty = 690, fy_mid
+    draw.ellipse([tx - 26, ty - 26, tx + 26, ty + 26], fill=t["white"])
+    draw.rounded_rectangle([tx - 10, ty - 14, tx + 10, ty + 14], radius=4, outline=t["dark"], width=3)
+    draw.ellipse([tx - 2, ty + 7, tx + 2, ty + 11], fill=t["dark"])
+    draw.text((730, fy_mid - 16), "320 166 7156", font=get_font(31, bold=True), fill=t["accent"], anchor="lm")
+    draw.text((730, fy_mid + 20), "Antonio Giancani", font=get_font(23, bold=False), fill=t["white"], anchor="lm")
 
     if output_path:
         canvas.save(output_path, "PNG", quality=95)
